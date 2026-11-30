@@ -62,6 +62,17 @@ def seed_master_data():
         )
         db.add(admin)
 
+    # 1b. AM.Sakeeb SuperAdmin user
+    if not db.query(models.User).filter(models.User.email == "amsakeeb@smartstudio.lk").first():
+        sakeeb = models.User(
+            full_name="AM.Sakeeb",
+            email="amsakeeb@smartstudio.lk",
+            role="SuperAdmin",
+            phone="+94 77 000 0000",
+            password_hash=get_password_hash("Sakeeb@2026!")
+        )
+        db.add(sakeeb)
+
     # 2. Pricing Rules (Sri Lankan context)
     if not db.query(models.PricingRule).first():
         rule = models.PricingRule(
@@ -251,7 +262,8 @@ def login(creds: schemas.LoginRequest, db: Session = Depends(get_db)):
             "full_name": user.full_name,
             "email": user.email,
             "role": user.role,
-            "phone": user.phone
+            "phone": user.phone,
+            "avatar_url": user.avatar_url
         }
     }
 
@@ -263,10 +275,14 @@ def update_profile(data: dict, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="User not found")
     if "full_name" in data and data["full_name"]:
         user.full_name = data["full_name"]
+    if "role" in data and data["role"]:
+        user.role = data["role"]
     if "phone" in data and data["phone"]:
         user.phone = data["phone"]
     if "email" in data and data["email"]:
         user.email = data["email"]
+    if "avatar_url" in data:
+        user.avatar_url = data["avatar_url"]
     if "password" in data and data["password"]:
         new_pwd = str(data["password"]).strip()
         if len(new_pwd) < 8:
@@ -279,7 +295,8 @@ def update_profile(data: dict, db: Session = Depends(get_db)):
         "full_name": user.full_name,
         "email": user.email,
         "role": user.role,
-        "phone": user.phone
+        "phone": user.phone,
+        "avatar_url": user.avatar_url
     }
 
 # ================= DASHBOARD & CHARTS =================
@@ -309,25 +326,29 @@ def get_dashboard_kpis(db: Session = Depends(get_db)):
     }
 
 @app.get("/api/dashboard/charts")
-def get_dashboard_charts(db: Session = Depends(get_db)):
-    # 1. Real Monthly Revenue & Bookings Trend (Last 6 calendar months dynamically calculated from DB)
-    now = datetime.now()
+def get_dashboard_charts(year: int = 2026, db: Session = Depends(get_db)):
+    # 1. 12 calendar months of selected year calculated purely from DB
+    month_names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
     months_list = []
-    for i in range(5, -1, -1):
-        year = now.year
-        month = now.month - i
-        while month <= 0:
-            month += 12
-            year -= 1
-        m_dt = datetime(year, month, 1)
+    for idx, name in enumerate(month_names, start=1):
         months_list.append({
-            "key": m_dt.strftime("%Y-%m"),
-            "label": m_dt.strftime("%b"),
+            "key": f"{year}-{idx:02d}",
+            "month": name,
             "revenue": 0.0,
             "bookings": 0
         })
 
-    # Real payments from database
+    # Bookings from DB for this year
+    bookings = db.query(models.Booking).all()
+    for b in bookings:
+        if b.event_date and len(b.event_date) >= 7:
+            b_month = b.event_date[:7]
+            for m in months_list:
+                if m["key"] == b_month:
+                    m["bookings"] += 1
+                    m["revenue"] += float(b.total_amount or 0.0)
+
+    # Check paid payments if any month has direct payments
     payments = db.query(models.Payment).filter(models.Payment.payment_status == "Paid").all()
     for p in payments:
         if p.payment_date:
@@ -336,26 +357,12 @@ def get_dashboard_charts(db: Session = Depends(get_db)):
             except Exception:
                 p_month = str(p.payment_date)[:7]
             for m in months_list:
-                if m["key"] == p_month:
+                if m["key"] == p_month and m["revenue"] == 0.0:
                     m["revenue"] += float(p.amount)
 
-    # Real bookings from database
-    bookings = db.query(models.Booking).all()
-    for b in bookings:
-        if b.event_date and len(b.event_date) >= 7:
-            b_month = b.event_date[:7]
-            for m in months_list:
-                if m["key"] == b_month:
-                    m["bookings"] += 1
-
-    # Filter to only months that actually have real data in the database (or current month if fresh)
-    active_months = [m for m in months_list if m["revenue"] > 0 or m["bookings"] > 0]
-    if not active_months:
-        active_months = [months_list[-1]]
-
     revenue_chart = [
-        {"month": m["label"], "revenue": round(m["revenue"], 2), "bookings": m["bookings"]}
-        for m in active_months
+        {"month": m["month"], "revenue": round(m["revenue"], 2), "bookings": m["bookings"]}
+        for m in months_list
     ]
 
     # 2. Real Event Distribution from Database Bookings
@@ -365,10 +372,16 @@ def get_dashboard_charts(db: Session = Depends(get_db)):
         etype = (b.event_type or "General Shoot").strip()
         event_counts[etype] = event_counts.get(etype, 0) + 1
 
+    palette = ["#8B5CF6", "#06B6D4", "#F59E0B", "#10B981", "#EC4899", "#6366F1"]
     if total_valid > 0:
         event_distribution = [
-            {"name": name, "value": round((cnt / total_valid) * 100), "count": cnt}
-            for name, cnt in sorted(event_counts.items(), key=lambda x: x[1], reverse=True)
+            {
+                "name": name,
+                "value": round((cnt / total_valid) * 100),
+                "count": cnt,
+                "color": palette[i % len(palette)]
+            }
+            for i, (name, cnt) in enumerate(sorted(event_counts.items(), key=lambda x: x[1], reverse=True))
         ]
     else:
         event_distribution = []

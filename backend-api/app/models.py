@@ -11,6 +11,7 @@ class User(Base):
     phone = Column(String(20), nullable=True)
     email = Column(String(100), unique=True, index=True, nullable=False)
     password_hash = Column(String(255), nullable=False)
+    avatar_url = Column(Text, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 
 class Customer(Base):
