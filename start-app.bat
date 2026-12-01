@@ -38,9 +38,17 @@ if exist "%BACKEND_DIR%\.venv\Scripts\python.exe" set "PATH=%BACKEND_DIR%\.venv\
 if exist "%BACKEND_DIR%\venv\Scripts\python.exe" set "PATH=%BACKEND_DIR%\venv\Scripts;%PATH%"
 if exist "%ROOT_DIR%\.venv\Scripts\python.exe" set "PATH=%ROOT_DIR%\.venv\Scripts;%PATH%"
 
-REM Auto-install frontend dependencies if missing
-if not exist "%FRONTEND_DIR%\node_modules" (
-    echo [Setup] Installing frontend dependencies - first run...
+REM Auto-install missing Python backend dependencies
+python -c "import fastapi, uvicorn, sqlalchemy, psycopg2, dotenv, passlib, jose" >nul 2>&1
+if errorlevel 1 (
+    echo [Setup] Installing Python backend dependencies...
+    python -m pip install -r "%BACKEND_DIR%\requirements.txt"
+    echo.
+)
+
+REM Auto-install frontend dependencies if missing or incomplete
+if not exist "%FRONTEND_DIR%\node_modules\.bin\vite.cmd" (
+    echo [Setup] Installing frontend dependencies...
     pushd "%FRONTEND_DIR%"
     call npm install
     popd
