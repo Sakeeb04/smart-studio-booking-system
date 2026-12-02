@@ -1,0 +1,74 @@
+/* Scoped styles strictly for the Notifications page */
+.ntf-page-scope {
+  --ntf-primary: #6c3bff;
+  --ntf-primary-hover: #5826ea;
+  --ntf-lavender-soft: #f8f7ff;
+  --ntf-lavender-tint: #f1edff;
+  --ntf-border: #eae8fb;
+  --ntf-text-main: #172044;
+  --ntf-text-muted: #68738d;
+  color: #172044;
+}
+
+/* Force clean Light Theme within Notifications page even if root .dark is active */
+.dark .ntf-page-scope .ntf-surface-white,
+.ntf-page-scope .ntf-surface-white {
+  background-color: #ffffff !important;
+  color: #172044 !important;
+  border-color: #eae8fb !important;
+}
+
+.dark .ntf-page-scope .ntf-surface-lavender,
+.ntf-page-scope .ntf-surface-lavender {
+  background-color: #f8f7ff !important;
+  color: #172044 !important;
+  border-color: #eae8fb !important;
+}
+
+.dark .ntf-page-scope .ntf-surface-tint,
+.ntf-page-scope .ntf-surface-tint {
+  background-color: #f1edff !important;
+  color: #6c3bff !important;
+}
+
+.dark .ntf-page-scope .ntf-text-main,
+.ntf-page-scope .ntf-text-main {
+  color: #172044 !important;
+}
+
+.dark .ntf-page-scope .ntf-text-muted,
+.ntf-page-scope .ntf-text-muted {
+  color: #68738d !important;
+}
+
+.dark .ntf-page-scope .ntf-input,
+.ntf-page-scope .ntf-input {
+  background-color: #f8f7ff !important;
+  color: #172044 !important;
+  border-color: #e2e0f5 !important;
+}
+
+.ntf-page-scope .ntf-input:focus {
+  outline: none;
+  border-color: #6c3bff !important;
+  box-shadow: 0 0 0 3px rgba(108, 59, 255, 0.12);
+}
+
+.ntf-page-scope .ntf-card-shadow {
+  box-shadow: 0 4px 20px -4px rgba(108, 59, 255, 0.07), 0 2px 6px -1px rgba(23, 32, 68, 0.04);
+}
+
+@keyframes ntfFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ntf-page-scope .ntf-animate-in {
+  animation: ntfFadeIn 0.2s ease-out;
+}

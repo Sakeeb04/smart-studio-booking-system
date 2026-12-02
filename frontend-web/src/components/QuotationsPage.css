@@ -1,0 +1,89 @@
+/* Scoped styles strictly for the Quotations Management page */
+.qt-page-scope {
+  --qt-primary: #6c3bff;
+  --qt-primary-hover: #5826ea;
+  --qt-lavender-soft: #f8f7ff;
+  --qt-lavender-tint: #f1edff;
+  --qt-border: #eae8fb;
+  --qt-text-main: #172044;
+  --qt-text-muted: #68738d;
+  color: #172044;
+}
+
+/* Force clean Light Theme within Quotations page even when global .dark is toggled */
+.dark .qt-page-scope .qt-surface-white,
+.qt-page-scope .qt-surface-white {
+  background-color: #ffffff !important;
+  color: #172044 !important;
+  border-color: #eae8fb !important;
+}
+
+.dark .qt-page-scope .qt-surface-lavender,
+.qt-page-scope .qt-surface-lavender {
+  background-color: #f8f7ff !important;
+  color: #172044 !important;
+  border-color: #eae8fb !important;
+}
+
+.dark .qt-page-scope .qt-surface-tint,
+.qt-page-scope .qt-surface-tint {
+  background-color: #f1edff !important;
+  color: #6c3bff !important;
+}
+
+.dark .qt-page-scope .qt-text-main,
+.qt-page-scope .qt-text-main {
+  color: #172044 !important;
+}
+
+.dark .qt-page-scope .qt-text-muted,
+.qt-page-scope .qt-text-muted {
+  color: #68738d !important;
+}
+
+.dark .qt-page-scope .qt-input,
+.qt-page-scope .qt-input {
+  background-color: #f8f7ff !important;
+  color: #172044 !important;
+  border-color: #e2e0f5 !important;
+}
+
+.qt-page-scope .qt-input:focus {
+  outline: none;
+  border-color: #6c3bff !important;
+  box-shadow: 0 0 0 3px rgba(108, 59, 255, 0.12);
+}
+
+.qt-page-scope .qt-card-shadow {
+  box-shadow: 0 4px 20px -4px rgba(108, 59, 255, 0.07), 0 2px 6px -1px rgba(23, 32, 68, 0.04);
+}
+
+.qt-page-scope .qt-table-scroll::-webkit-scrollbar {
+  height: 7px;
+  width: 7px;
+}
+
+.qt-page-scope .qt-table-scroll::-webkit-scrollbar-track {
+  background: #f8f7ff;
+  border-radius: 6px;
+}
+
+.qt-page-scope .qt-table-scroll::-webkit-scrollbar-thumb {
+  background: #d8d1fa;
+  border-radius: 6px;
+}
+
+@keyframes qtFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.qt-page-scope .qt-animate-in {
+  animation: qtFadeIn 0.2s ease-out;
+}

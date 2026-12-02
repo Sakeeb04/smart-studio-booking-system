@@ -1,0 +1,89 @@
+/* Scoped styles strictly for the Customers & CRM page */
+.crm-page-scope {
+  --crm-primary: #6c3bff;
+  --crm-primary-hover: #5826ea;
+  --crm-lavender-soft: #f8f7ff;
+  --crm-lavender-tint: #f1edff;
+  --crm-border: #eae8fb;
+  --crm-text-main: #172044;
+  --crm-text-muted: #68738d;
+  color: #172044;
+}
+
+/* Force light theme strictly inside Customers & CRM even if global .dark is active */
+.dark .crm-page-scope .crm-surface-white,
+.crm-page-scope .crm-surface-white {
+  background-color: #ffffff !important;
+  color: #172044 !important;
+  border-color: #eae8fb !important;
+}
+
+.dark .crm-page-scope .crm-surface-lavender,
+.crm-page-scope .crm-surface-lavender {
+  background-color: #f8f7ff !important;
+  color: #172044 !important;
+  border-color: #eae8fb !important;
+}
+
+.dark .crm-page-scope .crm-surface-tint,
+.crm-page-scope .crm-surface-tint {
+  background-color: #f1edff !important;
+  color: #6c3bff !important;
+}
+
+.dark .crm-page-scope .crm-text-main,
+.crm-page-scope .crm-text-main {
+  color: #172044 !important;
+}
+
+.dark .crm-page-scope .crm-text-muted,
+.crm-page-scope .crm-text-muted {
+  color: #68738d !important;
+}
+
+.dark .crm-page-scope .crm-input,
+.crm-page-scope .crm-input {
+  background-color: #f8f7ff !important;
+  color: #172044 !important;
+  border-color: #e2e0f5 !important;
+}
+
+.crm-page-scope .crm-input:focus {
+  outline: none;
+  border-color: #6c3bff !important;
+  box-shadow: 0 0 0 3px rgba(108, 59, 255, 0.12);
+}
+
+.crm-page-scope .crm-card-shadow {
+  box-shadow: 0 4px 20px -4px rgba(108, 59, 255, 0.07), 0 2px 6px -1px rgba(23, 32, 68, 0.04);
+}
+
+.crm-page-scope .crm-table-scroll::-webkit-scrollbar {
+  height: 7px;
+  width: 7px;
+}
+
+.crm-page-scope .crm-table-scroll::-webkit-scrollbar-track {
+  background: #f8f7ff;
+  border-radius: 6px;
+}
+
+.crm-page-scope .crm-table-scroll::-webkit-scrollbar-thumb {
+  background: #d8d1fa;
+  border-radius: 6px;
+}
+
+@keyframes crmFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.crm-page-scope .crm-animate-in {
+  animation: crmFadeIn 0.2s ease-out;
+}

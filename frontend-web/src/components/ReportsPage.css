@@ -1,0 +1,74 @@
+/* Scoped styles strictly for the Reports & Analytics page */
+.rep-page-scope {
+  --rep-primary: #6c3bff;
+  --rep-primary-hover: #5826ea;
+  --rep-lavender-soft: #f8f7ff;
+  --rep-lavender-tint: #f1edff;
+  --rep-border: #eae8fb;
+  --rep-text-main: #172044;
+  --rep-text-muted: #68738d;
+  color: #172044;
+}
+
+/* Force light theme strictly inside Reports & Analytics even when global .dark is active */
+.dark .rep-page-scope .rep-surface-white,
+.rep-page-scope .rep-surface-white {
+  background-color: #ffffff !important;
+  color: #172044 !important;
+  border-color: #eae8fb !important;
+}
+
+.dark .rep-page-scope .rep-surface-lavender,
+.rep-page-scope .rep-surface-lavender {
+  background-color: #f8f7ff !important;
+  color: #172044 !important;
+  border-color: #eae8fb !important;
+}
+
+.dark .rep-page-scope .rep-surface-tint,
+.rep-page-scope .rep-surface-tint {
+  background-color: #f1edff !important;
+  color: #6c3bff !important;
+}
+
+.dark .rep-page-scope .rep-text-main,
+.rep-page-scope .rep-text-main {
+  color: #172044 !important;
+}
+
+.dark .rep-page-scope .rep-text-muted,
+.rep-page-scope .rep-text-muted {
+  color: #68738d !important;
+}
+
+.dark .rep-page-scope .rep-input,
+.rep-page-scope .rep-input {
+  background-color: #f8f7ff !important;
+  color: #172044 !important;
+  border-color: #e2e0f5 !important;
+}
+
+.rep-page-scope .rep-input:focus {
+  outline: none;
+  border-color: #6c3bff !important;
+  box-shadow: 0 0 0 3px rgba(108, 59, 255, 0.12);
+}
+
+.rep-page-scope .rep-card-shadow {
+  box-shadow: 0 4px 20px -4px rgba(108, 59, 255, 0.07), 0 2px 6px -1px rgba(23, 32, 68, 0.04);
+}
+
+@keyframes repFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rep-page-scope .rep-animate-in {
+  animation: repFadeIn 0.2s ease-out;
+}

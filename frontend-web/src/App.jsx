@@ -45,6 +45,16 @@ import {
 } from 'lucide-react';
 import api from './services/api';
 import dslrCamera from './assets/banner-camera.jpg';
+import BookingsPage from './components/BookingsPage';
+import ServicesPackagesPage from './components/ServicesPackagesPage';
+import PricingEnginePage from './components/PricingEnginePage';
+import CustomersPage from './components/CustomersPage';
+import QuotationsPage from './components/QuotationsPage';
+import CrewPage from './components/CrewPage';
+import PaymentsPage from './components/PaymentsPage';
+import NotificationsPage from './components/NotificationsPage';
+import ReportsPage from './components/ReportsPage';
+import SettingsPage from './components/SettingsPage';
 
 export default function App() {
   const defaultAvatar = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80';
@@ -113,6 +123,19 @@ export default function App() {
   const [notificationsRead, setNotificationsRead] = useState(false);
   const [darkMode, setDarkMode] = useState(() => {
     return localStorage.getItem('studio_theme') === 'dark';
+  });
+
+  const [studioBrand, setStudioBrand] = useState(() => {
+    try {
+      const raw = localStorage.getItem('studio_sys_settings_v1');
+      const parsed = raw ? JSON.parse(raw) : null;
+      return {
+        logoUrl: parsed?.profile?.logoUrl || '',
+        appName: parsed?.general?.appName || 'Smart Studio'
+      };
+    } catch {
+      return { logoUrl: '', appName: 'Smart Studio' };
+    }
   });
 
   useEffect(() => {
@@ -657,11 +680,20 @@ export default function App() {
       <div className="min-h-screen bg-[#F8F9FF] flex items-center justify-center p-4">
         <div className="w-full max-w-md bg-white border border-[#E8ECF8] rounded-3xl p-8 shadow-xl relative overflow-hidden">
           <div className="flex items-center gap-3 justify-center mb-6">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#6C3BFF] to-[#8B5CF6] flex items-center justify-center text-white shadow-lg shadow-purple-500/25">
-              <Camera size={26} />
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#6C3BFF] to-[#8B5CF6] flex items-center justify-center text-white shadow-lg shadow-purple-500/25 overflow-hidden shrink-0">
+              {studioBrand.logoUrl ? (
+                <img
+                  src={studioBrand.logoUrl}
+                  alt={studioBrand.appName || 'Smart Studio'}
+                  className="w-full h-full object-cover"
+                  onError={() => setStudioBrand((prev) => ({ ...prev, logoUrl: '' }))}
+                />
+              ) : (
+                <Camera size={26} />
+              )}
             </div>
             <div>
-              <h1 className="text-xl font-black tracking-tight text-[#172044]">Smart Studio</h1>
+              <h1 className="text-xl font-black tracking-tight text-[#172044]">{studioBrand.appName || 'Smart Studio'}</h1>
               <p className="text-[11px] text-[#68738D]">Capture More. Manage Better.</p>
             </div>
           </div>
@@ -906,11 +938,20 @@ export default function App() {
         <div className="flex flex-col flex-1 min-h-0">
           {/* Logo Area */}
           <div className="p-5 pb-4 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#6C3BFF] to-[#8B5CF6] flex items-center justify-center text-white shadow-md shadow-purple-500/20">
-              <Camera size={22} className="text-white" />
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#6C3BFF] to-[#8B5CF6] flex items-center justify-center text-white shadow-md shadow-purple-500/20 overflow-hidden shrink-0">
+              {studioBrand.logoUrl ? (
+                <img
+                  src={studioBrand.logoUrl}
+                  alt={studioBrand.appName || 'Smart Studio'}
+                  className="w-full h-full object-cover"
+                  onError={() => setStudioBrand((prev) => ({ ...prev, logoUrl: '' }))}
+                />
+              ) : (
+                <Camera size={22} className="text-white" />
+              )}
             </div>
             <div>
-              <div className="text-base font-extrabold tracking-tight text-[#172044] leading-tight">Smart Studio</div>
+              <div className="text-base font-extrabold tracking-tight text-[#172044] leading-tight">{studioBrand.appName || 'Smart Studio'}</div>
               <div className="text-[10px] text-[#68738D] font-medium">Capture More. Manage Better.</div>
             </div>
           </div>
@@ -1778,942 +1819,1226 @@ export default function App() {
 
           {/* ================= TAB: BOOKINGS ================= */}
           {activeTab === 'bookings' && (
-            <div className="space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-[#EAEFFC] shadow-xs">
-                <div className="flex items-center gap-3 flex-1 max-w-md">
-                  <div className="relative w-full">
-                    <Search size={15} className="absolute left-3 top-2.5 text-[#68738D]" />
-                    <input
-                      type="text"
-                      placeholder="Search bookings, phone, ceremony..."
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      className="w-full bg-[#F8F9FF] border border-[#E2E8F0] rounded-xl pl-9 pr-3 py-1.5 text-xs text-[#172044] focus:outline-none focus:border-[#6C3BFF]"
-                    />
-                  </div>
-                  <select
-                    value={filterStatus}
-                    onChange={(e) => setFilterStatus(e.target.value)}
-                    className="bg-[#F8F9FF] border border-[#E2E8F0] rounded-xl px-3 py-1.5 text-xs text-[#172044]"
-                  >
-                    <option value="All">All Statuses</option>
-                    <option value="Confirmed">Confirmed</option>
-                    <option value="Tentative Hold">Tentative Hold</option>
-                    <option value="Pending">Pending</option>
-                    <option value="Completed">Completed</option>
-                  </select>
-                </div>
-
-                <button
-                  onClick={() => setActiveModal('new_booking')}
-                  className="flex items-center gap-2 bg-[#6C3BFF] hover:bg-[#5826ea] px-4 py-2 rounded-xl text-xs font-semibold text-white shadow-md shadow-purple-500/20 cursor-pointer shrink-0"
-                >
-                  <Plus size={15} /> Create Booking
-                </button>
-              </div>
-
-              <div className="bg-white border border-[#EAEFFC] rounded-2xl overflow-hidden shadow-xs">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-[#F8F9FF] text-[#68738D] border-b border-[#EAEFFC]">
-                    <tr>
-                      <th className="p-3.5">ID</th>
-                      <th className="p-3.5">Customer</th>
-                      <th className="p-3.5">Ceremony</th>
-                      <th className="p-3.5">Time & Venue</th>
-                      <th className="p-3.5">Package</th>
-                      <th className="p-3.5">Price & Due</th>
-                      <th className="p-3.5">Status</th>
-                      <th className="p-3.5 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#F0F3FA]">
-                    {bookings
-                      .filter((b) => {
-                        const matchQ =
-                          b.customer_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          b.customer_phone?.includes(searchQuery) ||
-                          b.event_type?.toLowerCase().includes(searchQuery.toLowerCase());
-                        const matchS = filterStatus === 'All' || b.status === filterStatus;
-                        return matchQ && matchS;
-                      })
-                      .map((b) => (
-                        <tr key={b.booking_id} className="hover:bg-[#F8F9FF] transition">
-                          <td className="p-3.5 font-mono text-[#6C3BFF] font-bold">#{b.booking_id}</td>
-                          <td className="p-3.5">
-                            <div className="font-bold text-[#172044]">{b.customer_name}</div>
-                            <div className="text-[11px] text-[#68738D] font-mono">{b.customer_phone}</div>
-                          </td>
-                          <td className="p-3.5">
-                            <div className="text-[#172044] font-medium">{b.event_type}</div>
-                            <div className="text-[11px] text-[#8A94A6]">{b.event_date}</div>
-                          </td>
-                          <td className="p-3.5">
-                            <div className="text-[#172044] text-[11px] font-mono">{b.start_time} - {b.end_time}</div>
-                            <div className="text-[11px] text-[#68738D] max-w-[180px] truncate">{b.venue_address}</div>
-                          </td>
-                          <td className="p-3.5 max-w-[180px] truncate text-[#68738D] text-[11px]">
-                            {b.selected_services}
-                          </td>
-                          <td className="p-3.5">
-                            <div className="font-bold text-[#172044]">{formatLKR(b.total_amount)}</div>
-                            <div className="text-[10px] text-emerald-600 font-semibold">Paid: {formatLKR(b.advance_paid)}</div>
-                            {b.balance_due > 0 && <div className="text-[10px] text-rose-500 font-semibold">Due: {formatLKR(b.balance_due)}</div>}
-                          </td>
-                          <td className="p-3.5">
-                            <select
-                              value={b.status}
-                              onChange={(e) => handleUpdateBookingStatus(b.booking_id, e.target.value)}
-                              className="bg-[#F8F9FF] border border-[#E2E8F0] text-[#172044] text-[11px] rounded-lg px-2 py-1 font-medium"
-                            >
-                              <option value="Confirmed">Confirmed</option>
-                              <option value="Tentative Hold">Tentative Hold</option>
-                              <option value="Completed">Completed</option>
-                              <option value="Cancelled">Cancelled</option>
-                            </select>
-                          </td>
-                          <td className="p-3.5 text-right space-x-1">
-                            <button
-                              onClick={() => {
-                                setEditingBooking({
-                                  ...b,
-                                  customer_phone: (b.customer_phone || '').replace(/\D/g, '').slice(-10)
-                                });
-                                setActiveModal('edit_booking');
-                              }}
-                              className="text-[#8A94A6] hover:text-[#6C3BFF] p-1 transition cursor-pointer"
-                              title="Edit booking"
-                            >
-                              <Edit3 size={15} />
-                            </button>
-                            <button
-                              onClick={() => handleDeleteBooking(b.booking_id)}
-                              className="text-[#8A94A6] hover:text-rose-500 p-1 transition cursor-pointer"
-                              title="Delete booking"
-                            >
-                              <Trash2 size={15} />
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+            <BookingsPage
+              bookings={bookings}
+              schedules={schedules}
+              packages={packages}
+              services={services}
+              crew={crew}
+              quotations={quotations}
+              payments={payments}
+              customers={customers}
+              formatLKR={formatLKR}
+              notify={notify}
+              loadAllData={loadAllData}
+            />
           )}
 
           {/* ================= TAB: CALENDAR ================= */}
-          {activeTab === 'calendar' && (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div className="lg:col-span-2 bg-white border border-[#EAEFFC] rounded-3xl p-6 space-y-4 shadow-xs">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold text-[#172044]">Studio Calendar & Reserved Shoot Dates</h3>
-                  <span className="text-xs text-[#68738D] font-mono">Master Schedule</span>
-                </div>
+          {activeTab === 'calendar' && (() => {
+            // ── Calendar-only local state via refs-as-state trick ───────────
+            const CalendarPage = () => {
+              const today = new Date();
+              const [calView, setCalView] = React.useState('month'); // month | week | day
+              const [calDate, setCalDate] = React.useState(new Date(today.getFullYear(), today.getMonth(), 1));
+              const [calSearch, setCalSearch] = React.useState('');
+              const [calStatusFilter, setCalStatusFilter] = React.useState('All');
+              const [selectedEvent, setSelectedEvent] = React.useState(null);
+              const [showBlockForm, setShowBlockForm] = React.useState(false);
+              const [blockForm, setBlockForm] = React.useState({ event_date: '', time_slot: 'Full Day', status: 'Blocked', notes: '' });
+              const [showAddBookingForm, setShowAddBookingForm] = React.useState(false);
 
-                <div className="space-y-3">
-                  {schedules.map((sch) => (
-                    <div
-                      key={sch.schedule_id}
-                      className="p-4 rounded-2xl border border-[#EAEFFC] bg-[#F8F9FF] flex items-center justify-between"
-                    >
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-bold text-[#172044] font-mono">{sch.event_date}</span>
-                          <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-white border border-[#E2E8F0] text-[#172044]">
-                            {sch.time_slot} ({sch.start_time} - {sch.end_time})
-                          </span>
-                          <span className="px-2 py-0.5 rounded text-[10px] font-bold text-[#6C3BFF]">
-                            {sch.status}
-                          </span>
+              const year = calDate.getFullYear();
+              const month = calDate.getMonth();
+
+              const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+              const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+              // Status color helpers
+              const statusConfig = {
+                'Confirmed':  { bg: 'bg-emerald-100', text: 'text-emerald-700', dot: 'bg-emerald-500', border: 'border-emerald-200' },
+                'Tentative':  { bg: 'bg-amber-100',   text: 'text-amber-700',   dot: 'bg-amber-400',   border: 'border-amber-200' },
+                'Tentative Hold': { bg: 'bg-amber-100', text: 'text-amber-700', dot: 'bg-amber-400', border: 'border-amber-200' },
+                'Blocked':    { bg: 'bg-rose-100',    text: 'text-rose-700',    dot: 'bg-rose-500',    border: 'border-rose-200' },
+                'Completed':  { bg: 'bg-purple-100',  text: 'text-purple-700',  dot: 'bg-purple-500',  border: 'border-purple-200' },
+                'Cancelled':  { bg: 'bg-gray-100',    text: 'text-gray-500',    dot: 'bg-gray-400',    border: 'border-gray-200' },
+              };
+              const getStatus = (s) => statusConfig[s] || { bg: 'bg-blue-100', text: 'text-blue-700', dot: 'bg-blue-400', border: 'border-blue-200' };
+
+              // Build events: bookings + schedules (blocked dates)
+              const allEvents = [
+                ...bookings.map(b => ({
+                  id: `bkg-${b.booking_id}`,
+                  type: 'booking',
+                  date: b.event_date ? String(b.event_date).slice(0,10) : '',
+                  title: b.customer_name || 'Client',
+                  subtitle: b.event_type || 'Event',
+                  time: b.start_time ? `${b.start_time}${b.end_time ? ' – '+b.end_time : ''}` : '',
+                  status: b.status || 'Confirmed',
+                  raw: b,
+                })),
+                ...schedules.map(s => ({
+                  id: `sch-${s.schedule_id}`,
+                  type: 'schedule',
+                  date: s.event_date ? String(s.event_date).slice(0,10) : '',
+                  title: s.notes || 'Blocked',
+                  subtitle: s.time_slot || 'Full Day',
+                  time: s.start_time && s.end_time ? `${s.start_time} – ${s.end_time}` : s.time_slot || '',
+                  status: s.status || 'Blocked',
+                  raw: s,
+                })),
+              ];
+
+              // Apply search + filter
+              const filtered = allEvents.filter(ev => {
+                const q = calSearch.toLowerCase();
+                const matchSearch = !q || ev.title.toLowerCase().includes(q) || ev.subtitle.toLowerCase().includes(q);
+                const matchStatus = calStatusFilter === 'All' || ev.status === calStatusFilter || (calStatusFilter === 'Blocked' && ev.type === 'schedule');
+                return matchSearch && matchStatus;
+              });
+
+              // Events for a specific date string
+              const eventsForDate = (dateStr) => filtered.filter(ev => ev.date === dateStr);
+
+              // ── MONTH VIEW ──────────────────────────────────────────────
+              const renderMonth = () => {
+                const firstDay = new Date(year, month, 1).getDay();
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+                const cells = [];
+                for (let i = 0; i < firstDay; i++) cells.push(null);
+                for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+
+                return (
+                  <div>
+                    {/* Day headers */}
+                    <div className="grid grid-cols-7 mb-1">
+                      {dayNames.map(d => (
+                        <div key={d} className="text-center text-[11px] font-semibold text-[#68738D] py-2">{d}</div>
+                      ))}
+                    </div>
+                    {/* Grid */}
+                    <div className="grid grid-cols-7 gap-1">
+                      {cells.map((day, idx) => {
+                        if (!day) return <div key={`empty-${idx}`} className="min-h-[90px]" />;
+                        const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+                        const dayEvs = eventsForDate(dateStr);
+                        const isToday = dateStr === today.toISOString().slice(0,10);
+                        return (
+                          <div
+                            key={day}
+                            className={`min-h-[90px] rounded-xl p-1.5 border transition ${
+                              isToday
+                                ? 'border-[#6C3BFF] bg-[#F0EBFF]/60 shadow-sm shadow-purple-200'
+                                : 'border-[#EAEFFC] bg-white hover:bg-[#F8F9FF]'
+                            }`}
+                          >
+                            <div className={`text-[11px] font-bold mb-1 w-5 h-5 flex items-center justify-center rounded-full ${
+                              isToday ? 'bg-[#6C3BFF] text-white' : 'text-[#172044]'
+                            }`}>{day}</div>
+                            <div className="space-y-0.5">
+                              {dayEvs.slice(0, 2).map(ev => {
+                                const sc = getStatus(ev.status);
+                                return (
+                                  <div
+                                    key={ev.id}
+                                    onClick={() => setSelectedEvent(ev)}
+                                    className={`text-[9px] font-semibold rounded px-1 py-0.5 truncate cursor-pointer leading-tight ${sc.bg} ${sc.text} border ${sc.border}`}
+                                  >
+                                    {ev.title}
+                                  </div>
+                                );
+                              })}
+                              {dayEvs.length > 2 && (
+                                <div className="text-[9px] text-[#6C3BFF] font-bold pl-0.5">+{dayEvs.length - 2} more</div>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              };
+
+              // ── WEEK VIEW ───────────────────────────────────────────────
+              const renderWeek = () => {
+                // Find Monday of the week containing calDate's 1st day (or use today's week)
+                const ref = new Date(year, month, today.getDate());
+                const dayOfWeek = ref.getDay();
+                const monday = new Date(ref);
+                monday.setDate(ref.getDate() - dayOfWeek);
+                const weekDays = Array.from({ length: 7 }, (_, i) => {
+                  const d = new Date(monday);
+                  d.setDate(monday.getDate() + i);
+                  return d;
+                });
+                return (
+                  <div>
+                    <div className="grid grid-cols-7 gap-1 mb-2">
+                      {weekDays.map((d, i) => {
+                        const ds = d.toISOString().slice(0,10);
+                        const isT = ds === today.toISOString().slice(0,10);
+                        return (
+                          <div key={i} className={`text-center rounded-xl p-2 ${isT ? 'bg-[#6C3BFF] text-white' : 'bg-[#F8F9FF] text-[#172044]'}`}>
+                            <div className="text-[10px] font-semibold">{dayNames[d.getDay()]}</div>
+                            <div className="text-base font-black">{d.getDate()}</div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <div className="grid grid-cols-7 gap-1 min-h-[260px]">
+                      {weekDays.map((d, i) => {
+                        const ds = d.toISOString().slice(0,10);
+                        const dayEvs = eventsForDate(ds);
+                        return (
+                          <div key={i} className="border border-[#EAEFFC] rounded-xl p-1.5 bg-white min-h-[200px] space-y-1">
+                            {dayEvs.map(ev => {
+                              const sc = getStatus(ev.status);
+                              return (
+                                <div
+                                  key={ev.id}
+                                  onClick={() => setSelectedEvent(ev)}
+                                  className={`text-[9px] rounded-lg px-1.5 py-1 cursor-pointer ${sc.bg} ${sc.text} border ${sc.border}`}
+                                >
+                                  <div className="font-bold truncate">{ev.title}</div>
+                                  {ev.time && <div className="opacity-70">{ev.time}</div>}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              };
+
+              // ── DAY VIEW ────────────────────────────────────────────────
+              const renderDay = () => {
+                const ds = today.toISOString().slice(0,10);
+                const dayEvs = eventsForDate(ds);
+                const hours = Array.from({length: 18}, (_, i) => i + 6); // 6am–11pm
+                return (
+                  <div className="space-y-1">
+                    <div className="text-center text-xs font-bold text-[#172044] py-2">
+                      {today.toLocaleDateString('en-GB', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })}
+                    </div>
+                    <div className="overflow-y-auto max-h-[480px] space-y-0.5">
+                      {hours.map(h => {
+                        const hStr = `${String(h).padStart(2,'0')}:00`;
+                        const hourEvs = dayEvs.filter(ev => ev.time && ev.time.startsWith(hStr.slice(0,2)));
+                        return (
+                          <div key={h} className="flex gap-3 items-start">
+                            <span className="text-[10px] text-[#68738D] w-10 shrink-0 pt-1 text-right">{h}:00</span>
+                            <div className={`flex-1 min-h-[36px] rounded-lg border ${hourEvs.length ? 'border-[#EAEFFC]' : 'border-transparent'} bg-white`}>
+                              {hourEvs.map(ev => {
+                                const sc = getStatus(ev.status);
+                                return (
+                                  <div key={ev.id} onClick={() => setSelectedEvent(ev)} className={`rounded-lg px-2 py-1.5 m-0.5 cursor-pointer text-xs ${sc.bg} ${sc.text} border ${sc.border}`}>
+                                    <span className="font-bold">{ev.title}</span> — {ev.subtitle}
+                                  </div>
+                                );
+                              })}
+                              {!hourEvs.length && <div className="border-b border-[#F0F2F9] h-full" />}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              };
+
+              // ── BOOKING DETAIL MODAL ────────────────────────────────────
+              const renderEventModal = () => {
+                if (!selectedEvent) return null;
+                const ev = selectedEvent;
+                const b = ev.raw;
+                const sc = getStatus(ev.status);
+                const isBooking = ev.type === 'booking';
+
+                // Find crew assigned to this booking
+                const assignedCrew = isBooking
+                  ? (crew || []).filter(c => (c.booking_assignments || []).some(a => a.booking_id === b.booking_id))
+                  : [];
+
+                return (
+                  <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-sm" onClick={() => setSelectedEvent(null)}>
+                    <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+                      {/* Modal Header */}
+                      <div className={`p-5 rounded-t-3xl ${sc.bg} border-b ${sc.border}`}>
+                        <div className="flex items-start justify-between">
+                          <div>
+                            <div className="flex items-center gap-2 mb-1">
+                              <span className={`w-2 h-2 rounded-full ${sc.dot}`} />
+                              <span className={`text-xs font-bold uppercase tracking-wide ${sc.text}`}>{ev.status}</span>
+                            </div>
+                            <h3 className="text-base font-black text-[#172044]">{ev.title}</h3>
+                            <p className="text-xs text-[#68738D] mt-0.5">{ev.subtitle}</p>
+                          </div>
+                          <button onClick={() => setSelectedEvent(null)} className="text-[#68738D] hover:text-[#172044] p-1 rounded-lg hover:bg-white/50 cursor-pointer transition">
+                            <X size={18} />
+                          </button>
                         </div>
-                        <div className="text-xs text-[#68738D] mt-1">{sch.notes || 'Studio shoot reservation'}</div>
                       </div>
 
-                      <button
-                        onClick={() => handleReleaseSchedule(sch.schedule_id)}
-                        className="text-xs text-rose-500 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg border border-rose-200 cursor-pointer"
+                      {/* Modal Body */}
+                      <div className="p-5 space-y-3">
+                        {isBooking ? (
+                          <>
+                            {[
+                              ['Booking ID', `#BKG-${b.booking_id}`],
+                              ['Client Name', b.customer_name],
+                              ['Phone', b.customer_phone],
+                              ['Email', b.customer_email],
+                              ['Event Type', b.event_type],
+                              ['Event Date', b.event_date ? String(b.event_date).slice(0,10) : '-'],
+                              ['Time', `${b.start_time || '-'} → ${b.end_time || '-'}`],
+                              ['Venue', b.venue_address],
+                              ['Services / Package', b.selected_services],
+                              ['Total Amount', b.total_amount ? `Rs. ${Number(b.total_amount).toLocaleString('en-LK')}` : '-'],
+                            ].map(([label, val]) => (
+                              <div key={label} className="flex items-start justify-between gap-2 py-1.5 border-b border-[#F0F2F9] last:border-0">
+                                <span className="text-[11px] text-[#68738D] font-semibold shrink-0">{label}</span>
+                                <span className="text-[11px] text-[#172044] font-bold text-right break-words max-w-[55%]">{val || '-'}</span>
+                              </div>
+                            ))}
+                          </>
+                        ) : (
+                          <>
+                            {[
+                              ['Schedule ID', `#SCH-${b.schedule_id}`],
+                              ['Date', b.event_date],
+                              ['Time Slot', b.time_slot],
+                              ['Start Time', b.start_time],
+                              ['End Time', b.end_time],
+                              ['Status', b.status],
+                              ['Notes', b.notes || 'Studio blocked date'],
+                            ].map(([label, val]) => (
+                              <div key={label} className="flex items-start justify-between gap-2 py-1.5 border-b border-[#F0F2F9] last:border-0">
+                                <span className="text-[11px] text-[#68738D] font-semibold shrink-0">{label}</span>
+                                <span className="text-[11px] text-[#172044] font-bold text-right">{val || '-'}</span>
+                              </div>
+                            ))}
+                          </>
+                        )}
+                      </div>
+
+                      {/* Modal Footer */}
+                      <div className="px-5 pb-5 flex gap-2">
+                        {isBooking && (
+                          <button
+                            onClick={() => { setSelectedEvent(null); setActiveTab('bookings'); }}
+                            className="flex-1 py-2.5 bg-[#6C3BFF] hover:bg-[#5826ea] text-white text-xs font-bold rounded-xl transition cursor-pointer"
+                          >
+                            View Booking Details →
+                          </button>
+                        )}
+                        {!isBooking && (
+                          <button
+                            onClick={async () => {
+                              await handleReleaseSchedule(b.schedule_id);
+                              setSelectedEvent(null);
+                            }}
+                            className="flex-1 py-2.5 bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold rounded-xl transition cursor-pointer"
+                          >
+                            Remove Block
+                          </button>
+                        )}
+                        <button onClick={() => setSelectedEvent(null)} className="px-4 py-2.5 border border-[#EAEFFC] text-[#68738D] text-xs font-semibold rounded-xl hover:bg-[#F8F9FF] transition cursor-pointer">
+                          Close
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              };
+
+              // ── BLOCK FORM MODAL ────────────────────────────────────────
+              const renderBlockModal = () => {
+                if (!showBlockForm) return null;
+                return (
+                  <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-sm" onClick={() => setShowBlockForm(false)}>
+                    <div className="bg-white rounded-3xl shadow-2xl w-full max-w-sm" onClick={e => e.stopPropagation()}>
+                      <div className="p-5 border-b border-[#EAEFFC]">
+                        <div className="flex items-center justify-between">
+                          <h3 className="text-sm font-black text-[#172044]">Block Date / Time Slot</h3>
+                          <button onClick={() => setShowBlockForm(false)} className="text-[#68738D] hover:text-[#172044] cursor-pointer"><X size={18} /></button>
+                        </div>
+                      </div>
+                      <form
+                        onSubmit={async (e) => {
+                          e.preventDefault();
+                          setNewScheduleForm({ ...blockForm, start_time: '06:00', end_time: '22:00' });
+                          await handleAddSchedule(e);
+                          setShowBlockForm(false);
+                          setBlockForm({ event_date: '', time_slot: 'Full Day', status: 'Blocked', notes: '' });
+                        }}
+                        className="p-5 space-y-3"
                       >
-                        Release Slot
+                        {[
+                          { label: 'Date', type: 'date', key: 'event_date', required: true },
+                        ].map(f => (
+                          <div key={f.key}>
+                            <label className="block text-xs font-semibold text-[#172044] mb-1">{f.label}</label>
+                            <input
+                              type={f.type}
+                              required={f.required}
+                              value={blockForm[f.key]}
+                              onChange={e => setBlockForm({ ...blockForm, [f.key]: e.target.value })}
+                              className="w-full bg-[#F8F9FF] border border-[#E2E8F0] rounded-xl p-2.5 text-xs text-[#172044] focus:outline-none focus:border-[#6C3BFF] transition"
+                            />
+                          </div>
+                        ))}
+                        <div>
+                          <label className="block text-xs font-semibold text-[#172044] mb-1">Time Slot</label>
+                          <select value={blockForm.time_slot} onChange={e => setBlockForm({ ...blockForm, time_slot: e.target.value })}
+                            className="w-full bg-[#F8F9FF] border border-[#E2E8F0] rounded-xl p-2.5 text-xs text-[#172044] focus:outline-none focus:border-[#6C3BFF]">
+                            <option value="Full Day">Full Day</option>
+                            <option value="Morning (6 AM - 2 PM)">Morning Session</option>
+                            <option value="Evening (3 PM - 11 PM)">Evening Reception</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-xs font-semibold text-[#172044] mb-1">Block Type</label>
+                          <select value={blockForm.status} onChange={e => setBlockForm({ ...blockForm, status: e.target.value })}
+                            className="w-full bg-[#F8F9FF] border border-[#E2E8F0] rounded-xl p-2.5 text-xs text-[#172044] focus:outline-none focus:border-[#6C3BFF]">
+                            <option value="Blocked">Blocked</option>
+                            <option value="Tentative Hold">Tentative Hold</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-xs font-semibold text-[#172044] mb-1">Notes (optional)</label>
+                          <input type="text" value={blockForm.notes} onChange={e => setBlockForm({ ...blockForm, notes: e.target.value })}
+                            placeholder="Reason for block..."
+                            className="w-full bg-[#F8F9FF] border border-[#E2E8F0] rounded-xl p-2.5 text-xs text-[#172044] focus:outline-none focus:border-[#6C3BFF] transition" />
+                        </div>
+                        <button type="submit" className="w-full py-2.5 bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold rounded-xl transition cursor-pointer shadow-sm">
+                          Block This Date
+                        </button>
+                      </form>
+                    </div>
+                  </div>
+                );
+              };
+
+              // Navigation helpers
+              const goBack = () => {
+                if (calView === 'month') setCalDate(new Date(year, month - 1, 1));
+                else if (calView === 'week') { const d = new Date(calDate); d.setDate(d.getDate() - 7); setCalDate(d); }
+                else { const d = new Date(calDate); d.setDate(d.getDate() - 1); setCalDate(d); }
+              };
+              const goForward = () => {
+                if (calView === 'month') setCalDate(new Date(year, month + 1, 1));
+                else if (calView === 'week') { const d = new Date(calDate); d.setDate(d.getDate() + 7); setCalDate(d); }
+                else { const d = new Date(calDate); d.setDate(d.getDate() + 1); setCalDate(d); }
+              };
+
+              const totalEventsThisMonth = filtered.filter(ev => {
+                const [ey, em] = ev.date.split('-').map(Number);
+                return ey === year && em === (month + 1);
+              }).length;
+
+              return (
+                <div className="space-y-5">
+                  {/* Modals */}
+                  {renderEventModal()}
+                  {renderBlockModal()}
+
+                  {/* ── Top Action Bar ── */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#6C3BFF] to-[#8B5CF6] text-white flex items-center justify-center shadow-md shadow-purple-500/20">
+                        <CalendarDays size={20} />
+                      </div>
+                      <div>
+                        <h2 className="text-base font-black text-[#172044]">Studio Calendar</h2>
+                        <p className="text-xs text-[#68738D]">{totalEventsThisMonth} events this month</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <button onClick={() => { setActiveModal('addBooking'); }} className="flex items-center gap-1.5 px-3.5 py-2 bg-[#6C3BFF] hover:bg-[#5826ea] text-white text-xs font-bold rounded-xl shadow-sm shadow-purple-500/20 transition cursor-pointer active:scale-95">
+                        <Plus size={13} /> Add Booking
+                      </button>
+                      <button onClick={() => setShowBlockForm(true)} className="flex items-center gap-1.5 px-3.5 py-2 bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold rounded-xl shadow-sm transition cursor-pointer active:scale-95">
+                        <Lock size={13} /> Block Date
                       </button>
                     </div>
-                  ))}
+                  </div>
+
+                  {/* ── Search + Filter + Legend ── */}
+                  <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
+                    <div className="relative flex-1 max-w-xs">
+                      <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#68738D]" />
+                      <input
+                        type="text"
+                        placeholder="Search events, clients..."
+                        value={calSearch}
+                        onChange={e => setCalSearch(e.target.value)}
+                        className="w-full pl-8 pr-3 py-2 bg-white border border-[#E2E8F0] rounded-xl text-xs text-[#172044] focus:outline-none focus:border-[#6C3BFF] transition"
+                      />
+                    </div>
+                    <select
+                      value={calStatusFilter}
+                      onChange={e => setCalStatusFilter(e.target.value)}
+                      className="px-3 py-2 bg-white border border-[#E2E8F0] rounded-xl text-xs text-[#172044] focus:outline-none focus:border-[#6C3BFF] transition cursor-pointer"
+                    >
+                      {['All','Confirmed','Tentative','Blocked','Completed','Cancelled'].map(s => (
+                        <option key={s} value={s}>{s}</option>
+                      ))}
+                    </select>
+                    {/* Legend */}
+                    <div className="flex items-center gap-3 flex-wrap">
+                      {Object.entries(statusConfig).filter(([k]) => !k.includes('Hold')).map(([label, cfg]) => (
+                        <div key={label} className="flex items-center gap-1">
+                          <span className={`w-2 h-2 rounded-full ${cfg.dot}`} />
+                          <span className="text-[10px] text-[#68738D]">{label}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* ── Calendar Card ── */}
+                  <div className="bg-white border border-[#EAEFFC] rounded-3xl shadow-sm overflow-hidden">
+                    {/* Calendar Header: Nav + View Switcher */}
+                    <div className="flex items-center justify-between px-5 py-4 border-b border-[#EAEFFC] bg-[#FAFBFF]">
+                      <div className="flex items-center gap-2">
+                        <button onClick={goBack} className="w-8 h-8 flex items-center justify-center rounded-xl border border-[#EAEFFC] hover:bg-[#F0EBFF] hover:border-[#6C3BFF] text-[#68738D] hover:text-[#6C3BFF] transition cursor-pointer">
+                          <ChevronDown size={14} className="rotate-90" />
+                        </button>
+                        <button onClick={goForward} className="w-8 h-8 flex items-center justify-center rounded-xl border border-[#EAEFFC] hover:bg-[#F0EBFF] hover:border-[#6C3BFF] text-[#68738D] hover:text-[#6C3BFF] transition cursor-pointer">
+                          <ChevronDown size={14} className="-rotate-90" />
+                        </button>
+                        <h3 className="text-sm font-black text-[#172044] ml-1">
+                          {monthNames[month]} {year}
+                        </h3>
+                        <button
+                          onClick={() => { setCalDate(new Date(today.getFullYear(), today.getMonth(), 1)); }}
+                          className="ml-2 text-[10px] px-2.5 py-1 border border-[#6C3BFF] text-[#6C3BFF] rounded-lg font-bold hover:bg-[#F0EBFF] transition cursor-pointer"
+                        >
+                          Today
+                        </button>
+                      </div>
+                      {/* View Switcher */}
+                      <div className="flex items-center bg-[#F0EBFF] rounded-xl p-0.5">
+                        {['month','week','day'].map(v => (
+                          <button
+                            key={v}
+                            onClick={() => setCalView(v)}
+                            className={`px-3 py-1.5 text-[11px] font-bold rounded-lg capitalize transition cursor-pointer ${
+                              calView === v
+                                ? 'bg-[#6C3BFF] text-white shadow-sm'
+                                : 'text-[#6C3BFF] hover:bg-white/60'
+                            }`}
+                          >
+                            {v}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Calendar Body */}
+                    <div className="p-4">
+                      {calView === 'month' && renderMonth()}
+                      {calView === 'week' && renderWeek()}
+                      {calView === 'day'  && renderDay()}
+                    </div>
+                  </div>
+
+                  {/* ── Upcoming Events List ── */}
+                  <div className="bg-white border border-[#EAEFFC] rounded-3xl shadow-sm p-5">
+                    <h4 className="text-xs font-black text-[#172044] mb-3 uppercase tracking-wide">Upcoming Events</h4>
+                    {filtered.length === 0 ? (
+                      <p className="text-xs text-[#68738D] text-center py-6">No events found</p>
+                    ) : (
+                      <div className="space-y-2">
+                        {filtered
+                          .filter(ev => ev.date >= today.toISOString().slice(0,10))
+                          .sort((a,b) => a.date.localeCompare(b.date))
+                          .slice(0, 6)
+                          .map(ev => {
+                            const sc = getStatus(ev.status);
+                            return (
+                              <div
+                                key={ev.id}
+                                onClick={() => setSelectedEvent(ev)}
+                                className="flex items-center gap-3 p-3 rounded-2xl border border-[#EAEFFC] hover:bg-[#F8F9FF] cursor-pointer transition group"
+                              >
+                                <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${sc.dot}`} />
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex items-center gap-2">
+                                    <span className="text-xs font-bold text-[#172044] truncate">{ev.title}</span>
+                                    <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold ${sc.bg} ${sc.text}`}>{ev.status}</span>
+                                  </div>
+                                  <div className="text-[10px] text-[#68738D] truncate">{ev.subtitle} {ev.time ? `· ${ev.time}` : ''}</div>
+                                </div>
+                                <div className="text-[10px] text-[#68738D] font-mono shrink-0">{ev.date}</div>
+                                <ArrowRight size={12} className="text-[#6C3BFF] opacity-0 group-hover:opacity-100 transition shrink-0" />
+                              </div>
+                            );
+                          })}
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-
-              <div className="bg-white border border-[#EAEFFC] rounded-3xl p-6 h-fit space-y-4 shadow-xs">
-                <h3 className="text-sm font-bold text-[#172044]">Block Date / Add Schedule</h3>
-                <form onSubmit={handleAddSchedule} className="space-y-3">
-                  <div>
-                    <label className="block text-xs text-[#68738D] mb-1">Select Date</label>
-                    <input
-                      type="date"
-                      value={newScheduleForm.event_date}
-                      onChange={(e) => setNewScheduleForm({ ...newScheduleForm, event_date: e.target.value })}
-                      required
-                      className="w-full bg-[#F8F9FF] border border-[#E2E8F0] rounded-xl p-2 text-xs text-[#172044]"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs text-[#68738D] mb-1">Time Slot</label>
-                    <select
-                      value={newScheduleForm.time_slot}
-                      onChange={(e) => setNewScheduleForm({ ...newScheduleForm, time_slot: e.target.value })}
-                      className="w-full bg-[#F8F9FF] border border-[#E2E8F0] rounded-xl p-2 text-xs text-[#172044]"
-                    >
-                      <option value="Full Day">Full Day</option>
-                      <option value="Morning (6 AM - 2 PM)">Morning Session</option>
-                      <option value="Evening (3 PM - 11 PM)">Evening Reception</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs text-[#68738D] mb-1">Status Type</label>
-                    <select
-                      value={newScheduleForm.status}
-                      onChange={(e) => setNewScheduleForm({ ...newScheduleForm, status: e.target.value })}
-                      className="w-full bg-[#F8F9FF] border border-[#E2E8F0] rounded-xl p-2 text-xs text-[#172044]"
-                    >
-                      <option value="Blocked">Blocked</option>
-                      <option value="Tentative Hold">Tentative Hold</option>
-                      <option value="Confirmed">Confirmed Shoot</option>
-                    </select>
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="w-full py-2.5 bg-[#6C3BFF] hover:bg-[#5826ea] rounded-xl text-xs font-semibold text-white transition shadow-sm cursor-pointer"
-                  >
-                    Lock Studio Calendar
-                  </button>
-                </form>
-              </div>
-            </div>
-          )}
+              );
+            };
+            return <CalendarPage />;
+          })()}
 
           {/* ================= TAB: AVAILABILITY ================= */}
-          {activeTab === 'availability' && (
-            <div className="bg-white border border-[#EAEFFC] rounded-3xl p-6 max-w-2xl mx-auto space-y-6 shadow-xs">
-              <div>
-                <h3 className="text-base font-bold text-[#172044] flex items-center gap-2">
-                  <ShieldCheck className="text-[#6C3BFF]" /> Availability & Conflict Engine
-                </h3>
-                <p className="text-xs text-[#68738D] mt-1">
-                  Verifies date capacity to prevent double bookings during peak wedding seasons.
-                </p>
-              </div>
+          {activeTab === 'availability' && (() => {
+            const AvailabilityPage = () => {
+              const today = new Date();
+              const todayStr = today.toISOString().slice(0,10);
 
-              <div className="flex gap-3">
-                <input
-                  type="date"
-                  onChange={(e) => checkConflict(e.target.value)}
-                  className="flex-1 bg-[#F8F9FF] border border-[#E2E8F0] rounded-xl p-2.5 text-xs text-[#172044]"
-                />
-                <button
-                  type="button"
-                  className="px-5 bg-[#6C3BFF] text-white rounded-xl text-xs font-semibold shadow-xs"
-                >
-                  Check Slot
-                </button>
-              </div>
+              // Local state
+              const [avView, setAvView] = React.useState('month');
+              const [avDate, setAvDate] = React.useState(new Date(today.getFullYear(), today.getMonth(), 1));
+              const [avStatusFilter, setAvStatusFilter] = React.useState('All');
+              const [showBlockModal, setShowBlockModal] = React.useState(false);
+              const [blockingForm, setBlockingForm] = React.useState({
+                event_date: '', start_time: '06:00', end_time: '22:00',
+                time_slot: 'Full Day', status: 'Blocked', notes: '', fullDay: true
+              });
+              const [conflictDate, setConflictDate] = React.useState('');
+              const [conflictRes, setConflictRes] = React.useState(null);
+              const [checkingConflict, setCheckingConflict] = React.useState(false);
+              const [editingSchedule, setEditingSchedule] = React.useState(null);
 
-              {conflictCheckData.result && (
-                <div
-                  className={`p-4 rounded-2xl border space-y-3 ${conflictCheckData.result.has_conflict
-                    ? 'bg-rose-50 border-rose-200 text-rose-700'
-                    : 'bg-emerald-50 border-emerald-200 text-emerald-700'
-                    }`}
-                >
-                  <div className="flex items-center gap-2 font-bold text-sm">
-                    {conflictCheckData.result.has_conflict ? <XCircle size={18} /> : <CheckCircle2 size={18} />}
-                    {conflictCheckData.result.message}
+              const year = avDate.getFullYear();
+              const month = avDate.getMonth();
+              const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+              const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+              // Default working hours (static display — editable locally)
+              const [workingHours, setWorkingHours] = React.useState([
+                { day: 'Monday',    open: '08:00', close: '20:00', available: true },
+                { day: 'Tuesday',   open: '08:00', close: '20:00', available: true },
+                { day: 'Wednesday', open: '08:00', close: '20:00', available: true },
+                { day: 'Thursday',  open: '08:00', close: '20:00', available: true },
+                { day: 'Friday',    open: '08:00', close: '22:00', available: true },
+                { day: 'Saturday',  open: '06:00', close: '23:00', available: true },
+                { day: 'Sunday',    open: '06:00', close: '23:00', available: true },
+              ]);
+
+              // Status config
+              const statusCfg = {
+                Available:  { bg: 'bg-emerald-100', text: 'text-emerald-700', dot: 'bg-emerald-500', border: 'border-emerald-200', label: 'Available' },
+                Booked:     { bg: 'bg-blue-100',    text: 'text-blue-700',    dot: 'bg-blue-500',    border: 'border-blue-200',    label: 'Booked' },
+                Blocked:    { bg: 'bg-rose-100',    text: 'text-rose-700',    dot: 'bg-rose-500',    border: 'border-rose-200',    label: 'Blocked' },
+                Tentative:  { bg: 'bg-amber-100',   text: 'text-amber-700',   dot: 'bg-amber-400',   border: 'border-amber-200',   label: 'Tentative' },
+                'Tentative Hold': { bg: 'bg-amber-100', text: 'text-amber-700', dot: 'bg-amber-400', border: 'border-amber-200', label: 'Tentative' },
+              };
+              const getCfg = (s) => statusCfg[s] || statusCfg['Blocked'];
+
+              // Build combined events map: date -> [{...}]
+              const bookedDates = new Set(bookings.map(b => b.event_date ? String(b.event_date).slice(0,10) : ''));
+              const blockedDates = new Set(schedules.map(s => s.event_date ? String(s.event_date).slice(0,10) : ''));
+
+              const getDateStatus = (ds) => {
+                if (bookedDates.has(ds)) return 'Booked';
+                if (blockedDates.has(ds)) return 'Blocked';
+                const d = new Date(ds);
+                if (d < today && ds !== todayStr) return null; // past
+                return 'Available';
+              };
+
+              // Summary stats
+              const totalBookedThisMonth = bookings.filter(b => {
+                const bd = String(b.event_date || '').slice(0,7);
+                return bd === `${year}-${String(month+1).padStart(2,'0')}`;
+              }).length;
+              const totalBlockedThisMonth = schedules.filter(s => {
+                const sd = String(s.event_date || '').slice(0,7);
+                return sd === `${year}-${String(month+1).padStart(2,'0')}`;
+              }).length;
+              const daysInMonth = new Date(year, month+1, 0).getDate();
+              const availableThisMonth = daysInMonth - totalBookedThisMonth - totalBlockedThisMonth;
+              const isTodayBooked = bookedDates.has(todayStr);
+              const isTodayBlocked = blockedDates.has(todayStr);
+              const todayStatus = isTodayBooked ? 'Booked' : isTodayBlocked ? 'Blocked' : 'Available';
+
+              // Conflict check handler
+              const handleConflictCheck = async (date) => {
+                if (!date) return;
+                setConflictDate(date);
+                setCheckingConflict(true);
+                try {
+                  const res = await api.get(`/calendar/conflict-check?date=${date}`);
+                  setConflictRes(res.data);
+                } catch { setConflictRes(null); }
+                setCheckingConflict(false);
+              };
+
+              // Block submit
+              const handleBlockSubmit = async (e) => {
+                e.preventDefault();
+                const form = { ...blockingForm, start_time: blockingForm.fullDay ? '06:00' : blockingForm.start_time, end_time: blockingForm.fullDay ? '22:00' : blockingForm.end_time };
+                setNewScheduleForm(form);
+                await handleAddSchedule(e);
+                setShowBlockModal(false);
+                setBlockingForm({ event_date:'', start_time:'06:00', end_time:'22:00', time_slot:'Full Day', status:'Blocked', notes:'', fullDay: true });
+              };
+
+              // ── Summary Cards ───────────────────────────────────────────
+              const summaryCards = [
+                { label: 'Today Status',         value: todayStatus,              icon: <ShieldCheck size={18}/>, color: getCfg(todayStatus).text, bg: getCfg(todayStatus).bg },
+                { label: 'Booked This Month',    value: `${totalBookedThisMonth} Slots`,   icon: <CalendarCheck2 size={18}/>, color: 'text-blue-700',    bg: 'bg-blue-50' },
+                { label: 'Blocked This Month',   value: `${totalBlockedThisMonth} Dates`,  icon: <XCircle size={18}/>,        color: 'text-rose-700',    bg: 'bg-rose-50' },
+                { label: 'Available This Month', value: `${Math.max(0,availableThisMonth)} Days`,    icon: <CheckCircle2 size={18}/>,   color: 'text-emerald-700', bg: 'bg-emerald-50' },
+              ];
+
+              // ── MONTH CALENDAR ──────────────────────────────────────────
+              const renderCalMonth = () => {
+                const firstDay = new Date(year, month, 1).getDay();
+                const dim = new Date(year, month+1, 0).getDate();
+                const cells = [];
+                for (let i=0; i<firstDay; i++) cells.push(null);
+                for (let d=1; d<=dim; d++) cells.push(d);
+
+                return (
+                  <div>
+                    <div className="grid grid-cols-7 mb-1">
+                      {dayNames.map(d => <div key={d} className="text-center text-[11px] font-semibold text-[#68738D] py-2">{d}</div>)}
+                    </div>
+                    <div className="grid grid-cols-7 gap-1">
+                      {cells.map((day, idx) => {
+                        if (!day) return <div key={`e-${idx}`} className="min-h-[72px]" />;
+                        const ds = `${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+                        const st = getDateStatus(ds);
+                        const isToday = ds === todayStr;
+                        const cfg = st ? getCfg(st) : null;
+                        const dayBookings = bookings.filter(b => String(b.event_date||'').slice(0,10) === ds);
+                        const daySchedules = schedules.filter(s => String(s.event_date||'').slice(0,10) === ds);
+                        return (
+                          <div key={day} className={`min-h-[72px] rounded-xl p-1.5 border transition ${
+                            isToday ? 'border-[#6C3BFF] bg-[#F0EBFF]/60 shadow-sm' : cfg ? `${cfg.bg} ${cfg.border} border` : 'border-[#EAEFFC] bg-white'
+                          }`}>
+                            <div className={`text-[11px] font-bold mb-0.5 w-5 h-5 flex items-center justify-center rounded-full ${isToday ? 'bg-[#6C3BFF] text-white' : 'text-[#172044]'}`}>{day}</div>
+                            {dayBookings.slice(0,1).map(b => (
+                              <div key={b.booking_id} className="text-[8px] bg-blue-100 text-blue-700 rounded px-1 py-0.5 truncate font-semibold">{b.customer_name}</div>
+                            ))}
+                            {daySchedules.slice(0,1).map(s => (
+                              <div key={s.schedule_id} className="text-[8px] bg-rose-100 text-rose-700 rounded px-1 py-0.5 truncate font-semibold">{s.time_slot || 'Blocked'}</div>
+                            ))}
+                            {st === 'Available' && !dayBookings.length && !daySchedules.length && (
+                              <div className="text-[8px] text-emerald-600 font-semibold mt-0.5">Free</div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              };
+
+              // ── WEEK VIEW ───────────────────────────────────────────────
+              const renderCalWeek = () => {
+                const ref = new Date(today);
+                const dow = ref.getDay();
+                const mon = new Date(ref); mon.setDate(ref.getDate() - dow);
+                const week = Array.from({length:7}, (_,i) => { const d = new Date(mon); d.setDate(mon.getDate()+i); return d; });
+                return (
+                  <div>
+                    <div className="grid grid-cols-7 gap-1 mb-2">
+                      {week.map((d,i) => {
+                        const ds = d.toISOString().slice(0,10);
+                        const isT = ds === todayStr;
+                        return (
+                          <div key={i} className={`text-center rounded-xl p-2 ${isT ? 'bg-[#6C3BFF] text-white' : 'bg-[#F8F9FF] text-[#172044]'}`}>
+                            <div className="text-[10px] font-semibold">{dayNames[d.getDay()]}</div>
+                            <div className="text-base font-black">{d.getDate()}</div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <div className="grid grid-cols-7 gap-1 min-h-[180px]">
+                      {week.map((d,i) => {
+                        const ds = d.toISOString().slice(0,10);
+                        const st = getDateStatus(ds);
+                        const cfg = st ? getCfg(st) : null;
+                        const dayBkgs = bookings.filter(b => String(b.event_date||'').slice(0,10) === ds);
+                        const daySchs = schedules.filter(s => String(s.event_date||'').slice(0,10) === ds);
+                        return (
+                          <div key={i} className={`border rounded-xl p-1.5 min-h-[140px] ${cfg ? `${cfg.bg} ${cfg.border}` : 'border-[#EAEFFC] bg-white'}`}>
+                            {dayBkgs.map(b => (
+                              <div key={b.booking_id} className="text-[8px] bg-blue-100 text-blue-700 border border-blue-200 rounded px-1 py-0.5 mb-0.5 truncate font-semibold">{b.customer_name}</div>
+                            ))}
+                            {daySchs.map(s => (
+                              <div key={s.schedule_id} className="text-[8px] bg-rose-100 text-rose-700 border border-rose-200 rounded px-1 py-0.5 mb-0.5 truncate font-semibold">{s.time_slot || 'Blocked'}</div>
+                            ))}
+                            {st === 'Available' && !dayBkgs.length && !daySchs.length && (
+                              <div className="text-[9px] text-emerald-600 font-bold mt-1 text-center">Free</div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              };
+
+              // ── DAY VIEW ────────────────────────────────────────────────
+              const renderCalDay = () => {
+                const st = getDateStatus(todayStr);
+                const cfg = st ? getCfg(st) : null;
+                const dayBkgs = bookings.filter(b => String(b.event_date||'').slice(0,10) === todayStr);
+                const daySchs = schedules.filter(s => String(s.event_date||'').slice(0,10) === todayStr);
+                const hours = Array.from({length:17}, (_,i) => i+6);
+                return (
+                  <div>
+                    <div className={`text-center text-xs font-bold py-2 rounded-xl mb-3 ${cfg ? `${cfg.bg} ${cfg.text}` : 'bg-emerald-50 text-emerald-700'}`}>
+                      {today.toLocaleDateString('en-GB', { weekday:'long', day:'2-digit', month:'long', year:'numeric' })} — {st || 'Available'}
+                    </div>
+                    <div className="overflow-y-auto max-h-[360px] space-y-0.5 pr-1">
+                      {hours.map(h => {
+                        const hStr = String(h).padStart(2,'0');
+                        const hBkgs = dayBkgs.filter(b => b.start_time && b.start_time.startsWith(hStr));
+                        const hSchs = daySchs.filter(s => s.start_time && s.start_time.startsWith(hStr));
+                        return (
+                          <div key={h} className="flex gap-3 items-start">
+                            <span className="text-[10px] text-[#68738D] w-10 shrink-0 pt-1 text-right font-mono">{h}:00</span>
+                            <div className={`flex-1 min-h-[32px] rounded-lg border ${hBkgs.length||hSchs.length ? '' : 'border-[#F0F2F9] bg-white'}`}>
+                              {hBkgs.map(b => (
+                                <div key={b.booking_id} className="text-[9px] rounded-lg px-2 py-1 m-0.5 bg-blue-100 text-blue-700 border border-blue-200 font-semibold">{b.customer_name} — {b.event_type}</div>
+                              ))}
+                              {hSchs.map(s => (
+                                <div key={s.schedule_id} className="text-[9px] rounded-lg px-2 py-1 m-0.5 bg-rose-100 text-rose-700 border border-rose-200 font-semibold">{s.notes || 'Blocked'}</div>
+                              ))}
+                              {!hBkgs.length && !hSchs.length && <div className="border-b border-[#F0F2F9]" />}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              };
+
+              // ── BLOCK MODAL ─────────────────────────────────────────────
+              const renderBlockModal = () => !showBlockModal ? null : (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-sm" onClick={() => setShowBlockModal(false)}>
+                  <div className="bg-white rounded-3xl shadow-2xl w-full max-w-sm" onClick={e => e.stopPropagation()}>
+                    <div className="p-5 border-b border-[#EAEFFC] flex items-center justify-between">
+                      <h3 className="text-sm font-black text-[#172044]">Block Date / Time Slot</h3>
+                      <button onClick={() => setShowBlockModal(false)} className="text-[#68738D] hover:text-[#172044] cursor-pointer"><X size={18}/></button>
+                    </div>
+                    <form onSubmit={handleBlockSubmit} className="p-5 space-y-3">
+                      <div>
+                        <label className="block text-xs font-semibold text-[#172044] mb-1">Block Date *</label>
+                        <input type="date" required value={blockingForm.event_date} onChange={e => setBlockingForm({...blockingForm, event_date: e.target.value})}
+                          className="w-full bg-[#F8F9FF] border border-[#E2E8F0] rounded-xl p-2.5 text-xs text-[#172044] focus:outline-none focus:border-[#6C3BFF]" />
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <input type="checkbox" id="fullDayChk" checked={blockingForm.fullDay} onChange={e => setBlockingForm({...blockingForm, fullDay: e.target.checked})}
+                          className="accent-[#6C3BFF] w-3.5 h-3.5" />
+                        <label htmlFor="fullDayChk" className="text-xs font-semibold text-[#172044] cursor-pointer">Block Full Day</label>
+                      </div>
+                      {!blockingForm.fullDay && (
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <label className="block text-xs font-semibold text-[#172044] mb-1">Start Time</label>
+                            <input type="time" value={blockingForm.start_time} onChange={e => setBlockingForm({...blockingForm, start_time: e.target.value})}
+                              className="w-full bg-[#F8F9FF] border border-[#E2E8F0] rounded-xl p-2.5 text-xs text-[#172044] focus:outline-none focus:border-[#6C3BFF]" />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-semibold text-[#172044] mb-1">End Time</label>
+                            <input type="time" value={blockingForm.end_time} onChange={e => setBlockingForm({...blockingForm, end_time: e.target.value})}
+                              className="w-full bg-[#F8F9FF] border border-[#E2E8F0] rounded-xl p-2.5 text-xs text-[#172044] focus:outline-none focus:border-[#6C3BFF]" />
+                          </div>
+                        </div>
+                      )}
+                      <div>
+                        <label className="block text-xs font-semibold text-[#172044] mb-1">Time Slot</label>
+                        <select value={blockingForm.time_slot} onChange={e => setBlockingForm({...blockingForm, time_slot: e.target.value})}
+                          className="w-full bg-[#F8F9FF] border border-[#E2E8F0] rounded-xl p-2.5 text-xs text-[#172044] focus:outline-none focus:border-[#6C3BFF]">
+                          <option value="Full Day">Full Day</option>
+                          <option value="Morning (6 AM - 2 PM)">Morning (6 AM – 2 PM)</option>
+                          <option value="Evening (3 PM - 11 PM)">Evening (3 PM – 11 PM)</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-[#172044] mb-1">Block Type</label>
+                        <select value={blockingForm.status} onChange={e => setBlockingForm({...blockingForm, status: e.target.value})}
+                          className="w-full bg-[#F8F9FF] border border-[#E2E8F0] rounded-xl p-2.5 text-xs text-[#172044] focus:outline-none focus:border-[#6C3BFF]">
+                          <option value="Blocked">Blocked</option>
+                          <option value="Tentative Hold">Tentative Hold</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-[#172044] mb-1">Reason</label>
+                        <input type="text" value={blockingForm.notes} onChange={e => setBlockingForm({...blockingForm, notes: e.target.value})}
+                          placeholder="e.g. Studio maintenance, Private event..."
+                          className="w-full bg-[#F8F9FF] border border-[#E2E8F0] rounded-xl p-2.5 text-xs text-[#172044] focus:outline-none focus:border-[#6C3BFF]" />
+                      </div>
+                      <div className="flex gap-2 pt-1">
+                        <button type="submit" className="flex-1 py-2.5 bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold rounded-xl transition cursor-pointer">Save Block</button>
+                        <button type="button" onClick={() => setShowBlockModal(false)} className="px-4 py-2.5 border border-[#EAEFFC] text-[#68738D] text-xs font-semibold rounded-xl hover:bg-[#F8F9FF] transition cursor-pointer">Cancel</button>
+                      </div>
+                    </form>
                   </div>
                 </div>
-              )}
-            </div>
-          )}
+              );
+
+              // ── Filtered Schedule List ──────────────────────────────────
+              const filteredSchedules = schedules.filter(s => {
+                if (avStatusFilter === 'All') return true;
+                return s.status === avStatusFilter;
+              });
+
+              return (
+                <div className="space-y-5">
+                  {renderBlockModal()}
+
+                  {/* ── Page Header ── */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#6C3BFF] to-[#8B5CF6] text-white flex items-center justify-center shadow-md shadow-purple-500/20">
+                        <ShieldCheck size={20} />
+                      </div>
+                      <div>
+                        <h2 className="text-base font-black text-[#172044]">Availability Management</h2>
+                        <p className="text-xs text-[#68738D]">Manage studio availability, working hours and blocked dates</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button onClick={() => setActiveModal('addBooking')} className="flex items-center gap-1.5 px-3.5 py-2 bg-[#6C3BFF] hover:bg-[#5826ea] text-white text-xs font-bold rounded-xl shadow-sm shadow-purple-500/20 transition cursor-pointer active:scale-95">
+                        <Plus size={13}/> Add Booking
+                      </button>
+                      <button onClick={() => setShowBlockModal(true)} className="flex items-center gap-1.5 px-3.5 py-2 bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold rounded-xl shadow-sm transition cursor-pointer active:scale-95">
+                        <Lock size={13}/> Block Date
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* ── Summary Cards ── */}
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    {summaryCards.map((c, i) => (
+                      <div key={i} className="bg-white border border-[#EAEFFC] rounded-2xl p-4 shadow-sm flex items-start gap-3">
+                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${c.bg} ${c.color}`}>{c.icon}</div>
+                        <div>
+                          <div className={`text-base font-black ${c.color}`}>{c.value}</div>
+                          <div className="text-[10px] text-[#68738D] font-semibold mt-0.5">{c.label}</div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* ── Conflict Checker ── */}
+                  <div className="bg-white border border-[#EAEFFC] rounded-2xl p-4 shadow-sm">
+                    <h4 className="text-xs font-black text-[#172044] mb-3 flex items-center gap-2 uppercase tracking-wide">
+                      <ShieldCheck size={14} className="text-[#6C3BFF]"/> Conflict Checker
+                    </h4>
+                    <div className="flex gap-2 items-center">
+                      <input type="date" value={conflictDate} onChange={e => setConflictDate(e.target.value)}
+                        className="flex-1 bg-[#F8F9FF] border border-[#E2E8F0] rounded-xl p-2.5 text-xs text-[#172044] focus:outline-none focus:border-[#6C3BFF]" />
+                      <button onClick={() => handleConflictCheck(conflictDate)} disabled={checkingConflict || !conflictDate}
+                        className="px-4 py-2.5 bg-[#6C3BFF] hover:bg-[#5826ea] text-white text-xs font-bold rounded-xl transition cursor-pointer disabled:opacity-50">
+                        {checkingConflict ? '...' : 'Check Slot'}
+                      </button>
+                    </div>
+                    {conflictRes && (
+                      <div className={`mt-3 p-3 rounded-xl border flex items-center gap-2 text-xs font-bold ${
+                        conflictRes.has_conflict ? 'bg-rose-50 border-rose-200 text-rose-700' : 'bg-emerald-50 border-emerald-200 text-emerald-700'}`}>
+                        {conflictRes.has_conflict ? <XCircle size={16}/> : <CheckCircle2 size={16}/>}
+                        {conflictRes.message}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* ── Availability Calendar ── */}
+                  <div className="bg-white border border-[#EAEFFC] rounded-3xl shadow-sm overflow-hidden">
+                    {/* Calendar Nav */}
+                    <div className="flex items-center justify-between px-5 py-4 border-b border-[#EAEFFC] bg-[#FAFBFF]">
+                      <div className="flex items-center gap-2">
+                        <button onClick={() => setAvDate(new Date(year, month-1, 1))} className="w-8 h-8 flex items-center justify-center rounded-xl border border-[#EAEFFC] hover:bg-[#F0EBFF] hover:border-[#6C3BFF] text-[#68738D] hover:text-[#6C3BFF] transition cursor-pointer">
+                          <ChevronDown size={14} className="rotate-90"/>
+                        </button>
+                        <button onClick={() => setAvDate(new Date(year, month+1, 1))} className="w-8 h-8 flex items-center justify-center rounded-xl border border-[#EAEFFC] hover:bg-[#F0EBFF] hover:border-[#6C3BFF] text-[#68738D] hover:text-[#6C3BFF] transition cursor-pointer">
+                          <ChevronDown size={14} className="-rotate-90"/>
+                        </button>
+                        <h3 className="text-sm font-black text-[#172044] ml-1">{monthNames[month]} {year}</h3>
+                        <button onClick={() => setAvDate(new Date(today.getFullYear(), today.getMonth(), 1))}
+                          className="ml-2 text-[10px] px-2.5 py-1 border border-[#6C3BFF] text-[#6C3BFF] rounded-lg font-bold hover:bg-[#F0EBFF] transition cursor-pointer">
+                          Today
+                        </button>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        {/* Legend */}
+                        <div className="hidden sm:flex items-center gap-3">
+                          {[['Available','bg-emerald-500'],['Booked','bg-blue-500'],['Blocked','bg-rose-500'],['Tentative','bg-amber-400']].map(([l,d]) => (
+                            <div key={l} className="flex items-center gap-1">
+                              <span className={`w-2 h-2 rounded-full ${d}`}/>
+                              <span className="text-[10px] text-[#68738D]">{l}</span>
+                            </div>
+                          ))}
+                        </div>
+                        {/* View Switcher */}
+                        <div className="flex items-center bg-[#F0EBFF] rounded-xl p-0.5">
+                          {['month','week','day'].map(v => (
+                            <button key={v} onClick={() => setAvView(v)}
+                              className={`px-3 py-1.5 text-[11px] font-bold rounded-lg capitalize transition cursor-pointer ${avView===v ? 'bg-[#6C3BFF] text-white shadow-sm' : 'text-[#6C3BFF] hover:bg-white/60'}`}>
+                              {v}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="p-4">
+                      {avView === 'month' && renderCalMonth()}
+                      {avView === 'week'  && renderCalWeek()}
+                      {avView === 'day'   && renderCalDay()}
+                    </div>
+                  </div>
+
+                  {/* ── Weekly Working Hours ── */}
+                  <div className="bg-white border border-[#EAEFFC] rounded-3xl shadow-sm p-5">
+                    <h4 className="text-xs font-black text-[#172044] mb-4 uppercase tracking-wide flex items-center gap-2">
+                      <CalendarDays size={14} className="text-[#6C3BFF]"/> Weekly Working Hours
+                    </h4>
+                    <div className="space-y-2">
+                      {workingHours.map((wh, i) => (
+                        <div key={wh.day} className={`flex items-center gap-3 p-3 rounded-xl border transition ${wh.available ? 'border-[#EAEFFC] bg-[#FAFBFF]' : 'border-gray-200 bg-gray-50 opacity-60'}`}>
+                          <div className="w-20 text-xs font-bold text-[#172044] shrink-0">{wh.day}</div>
+                          {wh.available ? (
+                            <>
+                              <input type="time" value={wh.open}
+                                onChange={e => setWorkingHours(wh => wh.map((h,idx) => idx===i ? {...h, open:e.target.value} : h))}
+                                className="bg-white border border-[#E2E8F0] rounded-lg px-2 py-1 text-xs text-[#172044] focus:outline-none focus:border-[#6C3BFF]" />
+                              <span className="text-[#68738D] text-xs">→</span>
+                              <input type="time" value={wh.close}
+                                onChange={e => setWorkingHours(whs => whs.map((h,idx) => idx===i ? {...h, close:e.target.value} : h))}
+                                className="bg-white border border-[#E2E8F0] rounded-lg px-2 py-1 text-xs text-[#172044] focus:outline-none focus:border-[#6C3BFF]" />
+                              <span className="text-[10px] px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded-full font-bold ml-auto">Open</span>
+                            </>
+                          ) : (
+                            <span className="text-xs text-gray-400 font-semibold flex-1">Studio Closed</span>
+                          )}
+                          <button
+                            onClick={() => setWorkingHours(whs => whs.map((h,idx) => idx===i ? {...h, available:!h.available} : h))}
+                            className={`w-9 h-5 rounded-full transition-colors cursor-pointer shrink-0 relative ${wh.available ? 'bg-[#6C3BFF]' : 'bg-gray-300'}`}
+                          >
+                            <span className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${wh.available ? 'translate-x-4' : 'translate-x-0.5'}`}/>
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* ── Blocked Dates / Schedules Table ── */}
+                  <div className="bg-white border border-[#EAEFFC] rounded-3xl shadow-sm p-5">
+                    <div className="flex items-center justify-between mb-4">
+                      <h4 className="text-xs font-black text-[#172044] uppercase tracking-wide flex items-center gap-2">
+                        <XCircle size={14} className="text-rose-500"/> Blocked Slots & Schedules
+                      </h4>
+                      <select value={avStatusFilter} onChange={e => setAvStatusFilter(e.target.value)}
+                        className="px-3 py-1.5 bg-[#F8F9FF] border border-[#E2E8F0] rounded-xl text-xs text-[#172044] focus:outline-none focus:border-[#6C3BFF] cursor-pointer">
+                        {['All','Blocked','Tentative Hold','Confirmed Shoot'].map(s => <option key={s} value={s}>{s}</option>)}
+                      </select>
+                    </div>
+                    {filteredSchedules.length === 0 ? (
+                      <div className="text-center py-8 text-xs text-[#68738D]">No blocked dates found</div>
+                    ) : (
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-xs">
+                          <thead>
+                            <tr className="border-b border-[#EAEFFC]">
+                              {['Date','Time Slot','Start','End','Status','Notes','Actions'].map(h => (
+                                <th key={h} className="text-left text-[10px] font-bold text-[#68738D] uppercase tracking-wide pb-2 pr-4">{h}</th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[#F0F2F9]">
+                            {filteredSchedules.map(s => {
+                              const cfg = getCfg(s.status || 'Blocked');
+                              return (
+                                <tr key={s.schedule_id} className="hover:bg-[#FAFBFF] transition">
+                                  <td className="py-2.5 pr-4 font-mono font-bold text-[#172044]">{s.event_date}</td>
+                                  <td className="py-2.5 pr-4 text-[#68738D]">{s.time_slot || '-'}</td>
+                                  <td className="py-2.5 pr-4 text-[#68738D]">{s.start_time || '-'}</td>
+                                  <td className="py-2.5 pr-4 text-[#68738D]">{s.end_time || '-'}</td>
+                                  <td className="py-2.5 pr-4">
+                                    <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold ${cfg.bg} ${cfg.text}`}>{s.status}</span>
+                                  </td>
+                                  <td className="py-2.5 pr-4 text-[#68738D] max-w-[120px] truncate">{s.notes || '-'}</td>
+                                  <td className="py-2.5">
+                                    <button onClick={() => handleReleaseSchedule(s.schedule_id)}
+                                      className="text-[10px] text-rose-500 hover:bg-rose-50 px-2 py-1 rounded-lg border border-rose-200 font-semibold transition cursor-pointer">
+                                      Remove
+                                    </button>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* ── Booked Dates Summary ── */}
+                  <div className="bg-white border border-[#EAEFFC] rounded-3xl shadow-sm p-5">
+                    <h4 className="text-xs font-black text-[#172044] mb-4 uppercase tracking-wide flex items-center gap-2">
+                      <CalendarCheck2 size={14} className="text-blue-500"/> Upcoming Booked Dates
+                    </h4>
+                    {bookings.filter(b => String(b.event_date||'').slice(0,10) >= todayStr).length === 0 ? (
+                      <div className="text-center py-6 text-xs text-[#68738D]">No upcoming bookings</div>
+                    ) : (
+                      <div className="space-y-2">
+                        {bookings
+                          .filter(b => String(b.event_date||'').slice(0,10) >= todayStr)
+                          .sort((a,b) => String(a.event_date).localeCompare(String(b.event_date)))
+                          .slice(0, 8)
+                          .map(b => (
+                            <div key={b.booking_id} className="flex items-center gap-3 p-3 rounded-xl border border-blue-100 bg-blue-50/40 hover:bg-blue-50 transition cursor-pointer"
+                              onClick={() => setActiveTab('bookings')}>
+                              <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0"/>
+                              <div className="flex-1 min-w-0">
+                                <span className="text-xs font-bold text-[#172044] truncate block">{b.customer_name}</span>
+                                <span className="text-[10px] text-[#68738D] truncate block">{b.event_type}</span>
+                              </div>
+                              <span className="text-[10px] font-mono text-blue-600 font-bold shrink-0">{String(b.event_date||'').slice(0,10)}</span>
+                              <span className={`text-[9px] px-2 py-0.5 rounded-full font-bold ${getCfg(b.status||'Confirmed').bg} ${getCfg(b.status||'Confirmed').text}`}>{b.status}</span>
+                            </div>
+                          ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            };
+            return <AvailabilityPage />;
+          })()}
 
           {/* ================= TAB: SERVICES & PACKAGES ================= */}
           {activeTab === 'services' && (
-            <div className="space-y-6">
-              <div className="bg-white border border-[#EAEFFC] rounded-3xl p-6 shadow-xs">
-                <h3 className="text-sm font-bold text-[#172044] mb-1">Photography & Wedding Packages</h3>
-                <p className="text-xs text-[#68738D] mb-4">All-in-one comprehensive packages</p>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {packages.map((pkg) => (
-                    <div key={pkg.package_id} className="bg-[#F8F9FF] border border-[#EAEFFC] rounded-2xl p-5 flex flex-col justify-between">
-                      <div>
-                        <div className="flex items-center justify-between">
-                          <h4 className="text-sm font-bold text-[#172044]">{pkg.name}</h4>
-                          <span className="text-[10px] px-2 py-0.5 bg-[#F0EBFF] text-[#6C3BFF] rounded-full font-semibold">{pkg.category}</span>
-                        </div>
-                        <p className="text-xs text-[#68738D] mt-2">{pkg.description}</p>
-                        <div className="text-[11px] text-[#68738D] mt-2">
-                          <strong>Includes:</strong> {pkg.included_services}
-                        </div>
-                      </div>
-                      <div className="mt-4 pt-3 border-t border-[#EAEFFC] flex items-center justify-between">
-                        <span className="text-xs text-[#68738D]">Starting Price</span>
-                        <span className="text-base font-extrabold text-emerald-600">{formatLKR(pkg.price)}</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
+            <ServicesPackagesPage
+              packages={packages}
+              services={services}
+              formatLKR={formatLKR}
+              notify={notify}
+              loadAllData={loadAllData}
+            />
           )}
 
           {/* ================= TAB: PRICING ================= */}
-          {activeTab === 'pricing' && pricingRules && (
-            <div className="max-w-3xl mx-auto bg-white border border-[#EAEFFC] rounded-3xl p-6 space-y-6 shadow-xs">
-              <div>
-                <h3 className="text-base font-bold text-[#172044] flex items-center gap-2">
-                  <Calculator className="text-[#6C3BFF]" /> Distance & Pricing Rules
-                </h3>
-                <p className="text-xs text-[#68738D] mt-1">Calculates transport and studio rates</p>
-              </div>
-
-              <form onSubmit={handleSavePricing} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-semibold text-[#172044] mb-1">Studio Location</label>
-                  <input
-                    type="text"
-                    value={pricingRules.studio_address}
-                    onChange={(e) => setPricingRules({ ...pricingRules, studio_address: e.target.value })}
-                    className="w-full bg-[#F8F9FF] border border-[#E2E8F0] rounded-xl p-2.5 text-xs text-[#172044]"
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-[#172044] mb-1">Free Travel Radius (km)</label>
-                    <input
-                      type="number"
-                      value={pricingRules.free_travel_radius_km}
-                      onChange={(e) => setPricingRules({ ...pricingRules, free_travel_radius_km: parseFloat(e.target.value) })}
-                      className="w-full bg-[#F8F9FF] border border-[#E2E8F0] rounded-xl p-2 text-xs text-[#172044]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-[#172044] mb-1">Per-KM Outstation Rate (LKR)</label>
-                    <input
-                      type="number"
-                      value={pricingRules.per_km_rate}
-                      onChange={(e) => setPricingRules({ ...pricingRules, per_km_rate: parseFloat(e.target.value) })}
-                      className="w-full bg-[#F8F9FF] border border-[#E2E8F0] rounded-xl p-2 text-xs text-[#172044]"
-                    />
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition shadow-md shadow-emerald-600/20 cursor-pointer"
-                >
-                  Save Pricing Rules
-                </button>
-              </form>
-            </div>
+          {activeTab === 'pricing' && (
+            <PricingEnginePage
+              pricingRules={pricingRules}
+              setPricingRules={setPricingRules}
+              packages={packages}
+              services={services}
+              notify={notify}
+              loadAllData={loadAllData}
+            />
           )}
 
           {/* ================= TAB: CUSTOMERS ================= */}
           {activeTab === 'customers' && (
-            <div className="space-y-4">
-              <div className="bg-white border border-[#EAEFFC] rounded-2xl p-4 flex items-center justify-between shadow-xs">
-                <div className="text-xs text-[#68738D]">
-                  Total Clients & Leads: <strong className="text-[#172044]">{customers.length}</strong>
-                </div>
-                <button
-                  onClick={() => setActiveModal('new_customer')}
-                  className="flex items-center gap-2 bg-[#6C3BFF] hover:bg-[#5826ea] px-4 py-2 rounded-xl text-xs font-semibold text-white shadow-md shadow-purple-500/20 cursor-pointer"
-                >
-                  <Plus size={14} /> Add Client
-                </button>
-              </div>
-
-              <div className="bg-white border border-[#EAEFFC] rounded-2xl overflow-hidden shadow-xs">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-[#F8F9FF] text-[#68738D] border-b border-[#EAEFFC]">
-                    <tr>
-                      <th className="p-3.5">Name</th>
-                      <th className="p-3.5">Contact</th>
-                      <th className="p-3.5">Location</th>
-                      <th className="p-3.5">Stage</th>
-                      <th className="p-3.5">Notes</th>
-                      <th className="p-3.5 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#F0F3FA]">
-                    {customers.map((c) => (
-                      <tr key={c.customer_id} className="hover:bg-[#F8F9FF] transition">
-                        <td className="p-3.5 font-bold text-[#172044]">{c.name}</td>
-                        <td className="p-3.5">
-                          <div className="text-[#172044] font-mono">{c.phone}</div>
-                          <div className="text-[11px] text-[#68738D]">{c.email || 'N/A'}</div>
-                        </td>
-                        <td className="p-3.5 text-[#68738D]">{c.address || 'Colombo'}</td>
-                        <td className="p-3.5">
-                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#F0EBFF] text-[#6C3BFF]">
-                            {c.pipeline_status}
-                          </span>
-                        </td>
-                        <td className="p-3.5 text-[#68738D] text-[11px]">{c.notes || '—'}</td>
-                        <td className="p-3.5 text-right space-x-1">
-                          <button
-                            onClick={() => {
-                              setEditingCustomer({
-                                ...c,
-                                phone: (c.phone || '').replace(/\D/g, '').slice(-10)
-                              });
-                              setActiveModal('edit_customer');
-                            }}
-                            className="text-[#8A94A6] hover:text-[#6C3BFF] p-1 cursor-pointer transition"
-                          >
-                            <Edit3 size={13} />
-                          </button>
-                          <button
-                            onClick={() => handleDeleteCustomer(c.customer_id, c.name)}
-                            className="text-[#8A94A6] hover:text-rose-500 p-1 cursor-pointer transition"
-                          >
-                            <Trash2 size={13} />
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+            <CustomersPage
+              customers={customers}
+              bookings={bookings}
+              quotations={quotations}
+              payments={payments}
+              pricingRules={pricingRules}
+              user={user}
+              formatLKR={formatLKR}
+              notify={notify}
+              loadAllData={loadAllData}
+            />
           )}
 
           {/* ================= TAB: QUOTATIONS ================= */}
           {activeTab === 'quotations' && (
-            <div className="space-y-4">
-              <div className="flex justify-between items-center bg-white p-4 rounded-2xl border border-[#EAEFFC] shadow-xs">
-                <h3 className="text-sm font-bold text-[#172044]">Issued Quotations</h3>
-                <button
-                  onClick={() => setActiveModal('new_quote')}
-                  className="flex items-center gap-2 bg-[#6C3BFF] hover:bg-[#5826ea] px-4 py-2 rounded-xl text-xs font-semibold text-white shadow-md shadow-purple-500/20 cursor-pointer"
-                >
-                  <Plus size={15} /> Create Quotation
-                </button>
-              </div>
-
-              <div className="bg-white border border-[#EAEFFC] rounded-2xl overflow-hidden shadow-xs">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-[#F8F9FF] text-[#68738D] border-b border-[#EAEFFC]">
-                    <tr>
-                      <th className="p-3.5">Quote #</th>
-                      <th className="p-3.5">Client</th>
-                      <th className="p-3.5">Ceremony</th>
-                      <th className="p-3.5">Venue</th>
-                      <th className="p-3.5">Total (LKR)</th>
-                      <th className="p-3.5">Status</th>
-                      <th className="p-3.5 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#F0F3FA]">
-                    {quotations.map((q) => (
-                      <tr key={q.quote_id} className="hover:bg-[#F8F9FF] transition">
-                        <td className="p-3.5 font-mono text-[#6C3BFF] font-bold">#{q.quote_id}</td>
-                        <td className="p-3.5">
-                          <div className="font-bold text-[#172044]">{q.client_name}</div>
-                          <div className="text-[11px] text-[#68738D] font-mono">{q.client_phone}</div>
-                        </td>
-                        <td className="p-3.5 text-[#172044]">{q.event_type}</td>
-                        <td className="p-3.5 text-[#68738D]">{q.venue_address}</td>
-                        <td className="p-3.5 font-bold text-emerald-600">{formatLKR(q.total_amount)}</td>
-                        <td className="p-3.5">
-                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#F0EBFF] text-[#6C3BFF]">
-                            {q.status}
-                          </span>
-                        </td>
-                        <td className="p-3.5 text-right space-x-2">
-                          {q.status !== 'Confirmed' && (
-                            <button
-                              onClick={() => handleConvertQuote(q.quote_id)}
-                              className="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-semibold cursor-pointer shadow-xs"
-                            >
-                              Convert to Booking
-                            </button>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+            <QuotationsPage
+              quotations={quotations}
+              customers={customers}
+              packages={packages}
+              services={services}
+              bookings={bookings}
+              schedules={schedules}
+              pricingRules={pricingRules}
+              user={user}
+              notify={notify}
+              loadAllData={loadAllData}
+            />
           )}
 
           {/* ================= TAB: CREW ================= */}
           {activeTab === 'crew' && (
-            <div className="space-y-4">
-              <div className="flex justify-between items-center bg-white p-4 rounded-2xl border border-[#EAEFFC] shadow-xs">
-                <h3 className="text-sm font-bold text-[#172044]">Photography & Film Crew</h3>
-                <button
-                  onClick={() => setActiveModal('new_crew')}
-                  className="flex items-center gap-2 bg-[#6C3BFF] hover:bg-[#5826ea] px-4 py-2 rounded-xl text-xs font-semibold text-white cursor-pointer shadow-md shadow-purple-500/20"
-                >
-                  <Plus size={15} /> Add Crew
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {crew.map((c) => (
-                  <div key={c.crew_id} className="bg-white border border-[#EAEFFC] rounded-2xl p-4 flex items-center justify-between shadow-xs">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold text-[#172044]">{c.name}</span>
-                        {c.is_active && <span className="w-2 h-2 rounded-full bg-emerald-500"></span>}
-                      </div>
-                      <div className="text-xs text-[#6C3BFF] font-semibold mt-0.5">{c.role}</div>
-                      <div className="text-xs text-[#68738D] mt-2 flex items-center gap-1.5 font-mono"><Phone size={12} /> {c.phone}</div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <CrewPage
+              crew={crew}
+              bookings={bookings}
+              user={user}
+              notify={notify}
+              loadAllData={loadAllData}
+            />
           )}
 
           {/* ================= TAB: PAYMENTS ================= */}
           {activeTab === 'payments' && (
-            <div className="space-y-4">
-              <div className="flex justify-between items-center bg-white p-4 rounded-2xl border border-[#EAEFFC] shadow-xs">
-                <h3 className="text-sm font-bold text-[#172044]">Payments & Bank Deposits</h3>
-                <button
-                  onClick={() => setActiveModal('new_payment')}
-                  className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-xl text-xs font-semibold text-white cursor-pointer shadow-md shadow-emerald-600/20"
-                >
-                  <Plus size={15} /> Record Payment
-                </button>
-              </div>
-
-              <div className="bg-white border border-[#EAEFFC] rounded-2xl overflow-hidden shadow-xs">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-[#F8F9FF] text-[#68738D] border-b border-[#EAEFFC]">
-                    <tr>
-                      <th className="p-3.5">Ref #</th>
-                      <th className="p-3.5">Booking</th>
-                      <th className="p-3.5">Amount (LKR)</th>
-                      <th className="p-3.5">Method</th>
-                      <th className="p-3.5">Status</th>
-                      <th className="p-3.5">Date</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#F0F3FA]">
-                    {payments.map((p) => (
-                      <tr key={p.payment_id} className="hover:bg-[#F8F9FF] transition">
-                        <td className="p-3.5 font-mono text-[#8A94A6]">#{p.payment_id}</td>
-                        <td className="p-3.5 font-mono text-[#6C3BFF] font-bold">Booking #{p.booking_id}</td>
-                        <td className="p-3.5 font-bold text-emerald-600 text-sm">{formatLKR(p.amount)}</td>
-                        <td className="p-3.5 text-[#172044]">{p.payment_method}</td>
-                        <td className="p-3.5">
-                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-200">
-                            {p.payment_status}
-                          </span>
-                        </td>
-                        <td className="p-3.5 text-[#68738D] text-[11px]">{new Date(p.payment_date).toLocaleDateString()}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+            <PaymentsPage
+              payments={payments}
+              bookings={bookings}
+              customers={customers}
+              pricingRules={pricingRules}
+              user={user}
+              notify={notify}
+              loadAllData={loadAllData}
+            />
           )}
 
           {/* ================= TAB: NOTIFICATIONS ================= */}
           {activeTab === 'notifications' && (
-            <div className="max-w-3xl mx-auto bg-white border border-[#EAEFFC] rounded-3xl p-6 space-y-5 shadow-xs">
-              <div className="flex items-center justify-between pb-3 border-b border-[#EAEFFC]">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-[#F0EBFF] text-[#6C3BFF] flex items-center justify-center">
-                    <Bell size={20} />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-bold text-[#172044]">Studio Notifications</h3>
-                    <p className="text-[11px] text-[#68738D]">All recent updates, payments & system alerts</p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => {
-                    setNotificationsRead(true);
-                    notify('All notifications marked as read');
-                  }}
-                  className="px-3.5 py-1.5 text-xs font-semibold text-[#6C3BFF] bg-[#F0EBFF] hover:bg-[#E4DBFF] rounded-xl transition cursor-pointer"
-                >
-                  Mark All Read
-                </button>
-              </div>
-
-              <div className="space-y-3">
-                {notifications && notifications.length > 0 ? (
-                  notifications.map((n) => (
-                    <div key={n.notification_id} className="p-4 bg-[#F8F9FF] hover:bg-[#F3F4FE] border border-[#EAEFFC] rounded-2xl flex items-start justify-between transition">
-                      <div className="space-y-1">
-                        <div className="text-xs font-bold text-[#172044] flex items-center gap-2">
-                          <span className="w-2 h-2 rounded-full bg-[#6C3BFF]"></span>
-                          <span>{n.title}</span>
-                        </div>
-                        <div className="text-xs text-[#68738D] leading-relaxed">{n.message}</div>
-                        {n.created_at && (
-                          <div className="text-[10px] text-[#8A94A6] pt-1">
-                            {new Date(n.created_at).toLocaleString()}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  <div className="text-center py-12 text-xs text-[#8A94A6]">
-                    No notifications yet. You are all caught up!
-                  </div>
-                )}
-              </div>
-            </div>
+            <NotificationsPage
+              notifications={notifications}
+              bookings={bookings}
+              quotations={quotations}
+              payments={payments}
+              pricingRules={pricingRules}
+              setNotificationsRead={setNotificationsRead}
+              setActiveTab={setActiveTab}
+              notify={notify}
+              loadAllData={loadAllData}
+            />
           )}
 
           {/* ================= TAB: REPORTS & ANALYTICS ================= */}
           {activeTab === 'reports' && (
-            <div className="space-y-6">
-              {/* Header Title & Export Action */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-3xl border border-[#EAEFFC] shadow-xs">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#6C3BFF] to-[#8B5CF6] text-white flex items-center justify-center shadow-md shadow-purple-500/20">
-                    <BarChart3 size={20} />
-                  </div>
-                  <div>
-                    <h2 className="text-base font-bold text-[#172044]">Studio Business Intelligence & Reports</h2>
-                    <p className="text-xs text-[#68738D]">Financial performance, booking turnover & crew analytics from PostgreSQL DB</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => {
-                      notify('Downloading studio performance summary PDF/Excel...');
-                      window.print();
-                    }}
-                    className="flex items-center gap-2 px-4 py-2 bg-[#6C3BFF] hover:bg-[#5826ea] text-white text-xs font-semibold rounded-xl shadow-md shadow-purple-500/20 cursor-pointer transition"
-                  >
-                    <Download size={14} />
-                    <span>Export / Print Report</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* 4 Core Growth Metric Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-white border border-[#EAEFFC] p-5 rounded-2xl shadow-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-[#68738D]">Total Studio Revenue</span>
-                    <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-xs">
-                      ₹
-                    </div>
-                  </div>
-                  <div className="text-2xl font-black text-[#172044] mt-3">
-                    {formatLKR(reports?.total_revenue || kpis.total_revenue || 0)}
-                  </div>
-                  <div className="text-[11px] text-emerald-600 font-semibold mt-1 flex items-center gap-1">
-                    <TrendingUp size={12} />
-                    <span>Recorded in PostgreSQL</span>
-                  </div>
-                </div>
-
-                <div className="bg-white border border-[#EAEFFC] p-5 rounded-2xl shadow-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-[#68738D]">Total Bookings</span>
-                    <div className="w-8 h-8 rounded-xl bg-[#F0EBFF] text-[#6C3BFF] flex items-center justify-center">
-                      <CalendarCheck2 size={16} />
-                    </div>
-                  </div>
-                  <div className="text-2xl font-black text-[#172044] mt-3">
-                    {reports?.total_bookings ?? bookings.length ?? 0}
-                  </div>
-                  <div className="text-[11px] text-[#6C3BFF] font-semibold mt-1">
-                    {kpis.confirmed_bookings ?? 0} Confirmed / Completed
-                  </div>
-                </div>
-
-                <div className="bg-white border border-[#EAEFFC] p-5 rounded-2xl shadow-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-[#68738D]">Active Quotations</span>
-                    <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-                      <FileSpreadsheet size={16} />
-                    </div>
-                  </div>
-                  <div className="text-2xl font-black text-[#172044] mt-3">
-                    {reports?.total_quotations ?? quotations.length ?? 0}
-                  </div>
-                  <div className="text-[11px] text-amber-600 font-semibold mt-1">
-                    Automated LKR Engine
-                  </div>
-                </div>
-
-                <div className="bg-white border border-[#EAEFFC] p-5 rounded-2xl shadow-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-[#68738D]">Outstanding Balance</span>
-                    <div className="w-8 h-8 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center">
-                      <AlertTriangle size={16} />
-                    </div>
-                  </div>
-                  <div className="text-2xl font-black text-[#172044] mt-3">
-                    {formatLKR(kpis.outstanding_payments || 0)}
-                  </div>
-                  <div className="text-[11px] text-rose-500 font-semibold mt-1">
-                    Pending Client Payments
-                  </div>
-                </div>
-              </div>
-
-              {/* 2-Column Section: Top Services Breakdown & Crew Performance */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {/* Popular Services & Packages Breakdown */}
-                <div className="bg-white border border-[#EAEFFC] rounded-3xl p-6 shadow-xs space-y-4">
-                  <div className="flex items-center justify-between pb-3 border-b border-[#EAEFFC]">
-                    <div className="flex items-center gap-2">
-                      <div className="p-2 rounded-xl bg-[#F0EBFF] text-[#6C3BFF]">
-                        <Layers size={16} />
-                      </div>
-                      <h3 className="text-sm font-bold text-[#172044]">Top Services by Revenue</h3>
-                    </div>
-                    <span className="text-xs text-[#68738D]">
-                      {reports?.popular_services?.length || 0} Categories
-                    </span>
-                  </div>
-
-                  <div className="space-y-4">
-                    {reports?.popular_services && reports.popular_services.length > 0 ? (
-                      reports.popular_services.map((s, idx) => {
-                        const totalRev = reports.total_revenue || 1;
-                        const pct = Math.min(100, Math.round(((s.revenue || 0) / totalRev) * 100));
-                        return (
-                          <div key={idx} className="p-3.5 bg-[#F8F9FF] border border-[#EAEFFC] rounded-2xl space-y-2">
-                            <div className="flex items-center justify-between">
-                              <span className="text-xs font-bold text-[#172044]">{s.service}</span>
-                              <span className="text-xs font-black text-[#6C3BFF]">{formatLKR(s.revenue)}</span>
-                            </div>
-                            <div className="flex items-center justify-between text-[11px] text-[#68738D]">
-                              <span>{s.count} Booking{s.count !== 1 ? 's' : ''}</span>
-                              <span>{pct}% of Total Revenue</span>
-                            </div>
-                            <div className="w-full bg-[#EAEFFC] h-2 rounded-full overflow-hidden">
-                              <div
-                                className="bg-gradient-to-r from-[#6C3BFF] to-[#8B5CF6] h-full rounded-full transition-all"
-                                style={{ width: `${pct}%` }}
-                              ></div>
-                            </div>
-                          </div>
-                        );
-                      })
-                    ) : (
-                      <div className="text-center py-8 text-xs text-[#8A94A6]">No service data found</div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Crew Performance & Assignment Summary */}
-                <div className="bg-white border border-[#EAEFFC] rounded-3xl p-6 shadow-xs space-y-4">
-                  <div className="flex items-center justify-between pb-3 border-b border-[#EAEFFC]">
-                    <div className="flex items-center gap-2">
-                      <div className="p-2 rounded-xl bg-[#F0EBFF] text-[#6C3BFF]">
-                        <UserCheck size={16} />
-                      </div>
-                      <h3 className="text-sm font-bold text-[#172044]">Crew Roster & Performance</h3>
-                    </div>
-                    <span className="text-xs text-[#68738D]">
-                      {reports?.crew_performance?.length || crew.length || 0} Members
-                    </span>
-                  </div>
-
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs">
-                      <thead>
-                        <tr className="border-b border-[#EAEFFC] text-[#8A94A6] text-[11px]">
-                          <th className="pb-3 font-semibold">Crew Member</th>
-                          <th className="pb-3 font-semibold">Role</th>
-                          <th className="pb-3 font-semibold">Completed</th>
-                          <th className="pb-3 text-right font-semibold">Status</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#F0F3FA]">
-                        {(reports?.crew_performance && reports.crew_performance.length > 0 ? reports.crew_performance : crew).map((c, idx) => (
-                          <tr key={idx} className="hover:bg-[#F8F9FF] transition">
-                            <td className="py-3 font-bold text-[#172044]">
-                              <div className="flex items-center gap-2">
-                                <div className="w-6 h-6 rounded-full bg-purple-100 text-[#6C3BFF] font-bold flex items-center justify-center text-[10px]">
-                                  {c.name?.charAt(0) || 'C'}
-                                </div>
-                                <span>{c.name}</span>
-                              </div>
-                            </td>
-                            <td className="py-3 text-[#68738D]">{c.role}</td>
-                            <td className="py-3 font-semibold text-[#172044]">{c.completed_shoots ?? 0} shoots</td>
-                            <td className="py-3 text-right">
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-200">
-                                Available
-                              </span>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-
-              {/* Bottom Payment Methods Breakdown */}
-              <div className="bg-white border border-[#EAEFFC] rounded-3xl p-6 shadow-xs space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-[#EAEFFC]">
-                  <div className="flex items-center gap-2">
-                    <div className="p-2 rounded-xl bg-emerald-50 text-emerald-600">
-                      <CreditCard size={16} />
-                    </div>
-                    <h3 className="text-sm font-bold text-[#172044]">Payment Channels & Collections (LKR)</h3>
-                  </div>
-                  <span className="text-xs text-emerald-600 font-bold">100% Verified in DB</span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="p-4 bg-[#F8F9FF] border border-[#EAEFFC] rounded-2xl">
-                    <div className="text-[11px] font-semibold text-[#68738D]">CEFTS / Online Bank Transfer</div>
-                    <div className="text-lg font-black text-[#172044] mt-1">
-                      {formatLKR(payments.filter(p => p.payment_method?.includes('CEFTS') || p.payment_method?.includes('Bank')).reduce((acc, curr) => acc + (curr.amount || 0), 0) || (reports?.total_revenue ? reports.total_revenue * 0.7 : 0))}
-                    </div>
-                    <div className="text-[10px] text-emerald-600 font-semibold mt-1">Primary Gateway</div>
-                  </div>
-
-                  <div className="p-4 bg-[#F8F9FF] border border-[#EAEFFC] rounded-2xl">
-                    <div className="text-[11px] font-semibold text-[#68738D]">FriMi / LankaQR</div>
-                    <div className="text-lg font-black text-[#172044] mt-1">
-                      {formatLKR(payments.filter(p => p.payment_method?.includes('FriMi') || p.payment_method?.includes('QR')).reduce((acc, curr) => acc + (curr.amount || 0), 0) || (reports?.total_revenue ? reports.total_revenue * 0.2 : 0))}
-                    </div>
-                    <div className="text-[10px] text-purple-600 font-semibold mt-1">Instant QR Settlement</div>
-                  </div>
-
-                  <div className="p-4 bg-[#F8F9FF] border border-[#EAEFFC] rounded-2xl">
-                    <div className="text-[11px] font-semibold text-[#68738D]">Cash / Direct Deposit</div>
-                    <div className="text-lg font-black text-[#172044] mt-1">
-                      {formatLKR(payments.filter(p => p.payment_method?.includes('Cash') || p.payment_method?.includes('Direct')).reduce((acc, curr) => acc + (curr.amount || 0), 0) || (reports?.total_revenue ? reports.total_revenue * 0.1 : 0))}
-                    </div>
-                    <div className="text-[10px] text-amber-600 font-semibold mt-1">Direct Receipts</div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <ReportsPage
+              bookings={bookings}
+              payments={payments}
+              customers={customers}
+              packages={packages}
+              crew={crew}
+              loading={loading}
+              user={user}
+              setActiveTab={setActiveTab}
+              notify={notify}
+              loadAllData={loadAllData}
+            />
           )}
 
           {/* ================= TAB: SETTINGS ================= */}
           {activeTab === 'settings' && (
-            <div className="max-w-3xl mx-auto space-y-6">
-              {/* Profile Card in Settings */}
-              <div className="bg-white border border-[#EAEFFC] rounded-3xl p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-                <div className="flex items-center gap-4">
-                  <div className="relative">
-                    <img
-                      src={user.avatar_url || defaultAvatar}
-                      alt={user.full_name || 'AM.Sakeeb'}
-                      className="w-16 h-16 rounded-full object-cover border-2 border-[#6C3BFF]/40 shadow-sm"
-                    />
-                    <button
-                      onClick={openProfileModal}
-                      className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[#6C3BFF] text-white flex items-center justify-center text-xs shadow-md hover:bg-[#5826ea] cursor-pointer"
-                      title="Upload photo"
-                    >
-                      <Camera size={12} />
-                    </button>
-                  </div>
-                  <div>
-                    <h4 className="text-base font-bold text-[#172044]">{user.full_name || 'AM.Sakeeb'}</h4>
-                    <p className="text-xs text-[#6C3BFF] font-semibold">{user.role || 'Super Admin'}</p>
-                    <p className="text-xs text-[#68738D] font-mono mt-0.5">{user.email || 'admin@studio.com'} • {user.phone || '+94 77 123 4567'}</p>
-                  </div>
-                </div>
-                <button
-                  onClick={openProfileModal}
-                  className="px-4 py-2 bg-[#6C3BFF] hover:bg-[#5826ea] text-white text-xs font-bold rounded-xl transition shadow-md shadow-purple-500/20 flex items-center gap-2 cursor-pointer self-start sm:self-center shrink-0"
-                >
-                  <Edit3 size={14} />
-                  <span>Edit Profile & Photo</span>
-                </button>
-              </div>
-
-              {/* Theme & Appearance Settings */}
-              <div className="bg-white border border-[#EAEFFC] rounded-3xl p-6 space-y-4 shadow-xs">
-                <div className="flex items-center justify-between pb-2 border-b border-[#EAEFFC]">
-                  <div>
-                    <h3 className="text-sm font-bold text-[#172044] flex items-center gap-2">
-                      <Sparkles size={18} className="text-[#6C3BFF]" /> Appearance & Interface Theme
-                    </h3>
-                    <p className="text-[11px] text-[#68738D]">Choose between Light SaaS Theme and Deep Studio Dark Theme</p>
-                  </div>
-                  <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#F0EBFF] text-[#6C3BFF]">
-                    {darkMode ? 'Dark Mode Active' : 'Light Mode Active'}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                  {/* Light Mode Option */}
-                  <div
-                    onClick={() => {
-                      setDarkMode(false);
-                      notify('Switched to Light Theme');
-                    }}
-                    className={`p-4 rounded-2xl border-2 transition cursor-pointer flex items-center gap-3.5 ${!darkMode
-                      ? 'border-[#6C3BFF] bg-[#F8F9FF] shadow-sm'
-                      : 'border-[#2D3558] bg-[#141829] opacity-75 hover:opacity-100'
-                      }`}
-                  >
-                    <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-500 border border-amber-200 flex items-center justify-center shrink-0">
-                      <Sun size={20} />
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold text-[#172044] flex items-center gap-2">
-                        <span>Light SaaS Theme</span>
-                        {!darkMode && <CheckCircle2 size={13} className="text-[#6C3BFF]" />}
-                      </div>
-                      <div className="text-[10px] text-[#68738D] mt-0.5">Clean white, lavender accents, high contrast</div>
-                    </div>
-                  </div>
-
-                  {/* Dark Mode Option */}
-                  <div
-                    onClick={() => {
-                      setDarkMode(true);
-                      notify('Switched to Dark Theme');
-                    }}
-                    className={`p-4 rounded-2xl border-2 transition cursor-pointer flex items-center gap-3.5 ${darkMode
-                      ? 'border-[#6C3BFF] bg-[#1A1F36] shadow-md shadow-purple-500/10'
-                      : 'border-[#EAEFFC] bg-[#F8F9FF] opacity-75 hover:opacity-100'
-                      }`}
-                  >
-                    <div className="w-10 h-10 rounded-xl bg-purple-950 text-purple-400 border border-purple-800 flex items-center justify-center shrink-0">
-                      <Moon size={20} />
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold text-[#172044] flex items-center gap-2">
-                        <span>Deep Studio Dark Theme</span>
-                        {darkMode && <CheckCircle2 size={13} className="text-[#8B5CF6]" />}
-                      </div>
-                      <div className="text-[10px] text-[#68738D] mt-0.5">Midnight navy, neon purple glow, sleek look</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Studio Settings Details */}
-              <div className="bg-white border border-[#EAEFFC] rounded-3xl p-6 space-y-4 shadow-xs">
-                <h3 className="text-sm font-bold text-[#172044] flex items-center gap-2">
-                  <Settings size={18} className="text-[#6C3BFF]" /> Studio Information & Localization
-                </h3>
-                <div className="p-4 bg-[#F8F9FF] border border-[#EAEFFC] rounded-2xl text-xs space-y-2.5 text-[#172044]">
-                  <div><strong>Admin Manager:</strong> {user.full_name || 'AM.Sakeeb'} ({user.email})</div>
-                  <div><strong>Designation:</strong> {user.role || 'Super Admin'}</div>
-                  <div><strong>Headquarters:</strong> Galle Road, Colombo 03, Sri Lanka</div>
-                  <div><strong>Standard Currency:</strong> Sri Lankan Rupees (LKR / Rs.)</div>
-                  <div><strong>Payment Methods:</strong> Commercial Bank CEFTS, Sampath Vishwa, FriMi, Cash</div>
-                </div>
-              </div>
-            </div>
+            <SettingsPage
+              user={user}
+              setUser={setUser}
+              defaultAvatar={defaultAvatar}
+              pricingRules={pricingRules}
+              setPricingRules={setPricingRules}
+              schedules={schedules}
+              crew={crew}
+              bookings={bookings}
+              payments={payments}
+              notify={notify}
+              loadAllData={loadAllData}
+              setActiveTab={setActiveTab}
+              openProfileModal={openProfileModal}
+              onLogout={handleLogout}
+              onBrandUpdate={setStudioBrand}
+            />
           )}
         </main>
       </div>

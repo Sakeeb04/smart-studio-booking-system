@@ -1,0 +1,305 @@
+/* Scoped strictly to the Settings Page (.st-page-scope).
+   Light theme only — does not affect Sidebar, Navbar, or other pages. */
+
+.st-page-scope {
+  --st-primary: #6c3bff;
+  --st-primary-hover: #5826ea;
+  --st-primary-soft: #f3effe;
+  --st-lavender-bg: #f8f7ff;
+  --st-lavender-card: #f5f3ff;
+  --st-border: #eae8f6;
+  --st-border-strong: #ddd6fe;
+  --st-text: #172044;
+  --st-muted: #68738d;
+  --st-subtle: #8a94a6;
+  --st-surface: #ffffff;
+  --st-shadow: 0 4px 20px rgba(23, 32, 68, 0.04);
+  --st-shadow-hover: 0 10px 28px rgba(108, 59, 255, 0.09);
+
+  color: var(--st-text);
+  background: transparent;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding-bottom: 2.5rem;
+}
+
+/* Force clean Light Theme surfaces inside Settings even if global ancestor carries .dark */
+.st-page-scope .st-card {
+  background-color: var(--st-surface) !important;
+  border: 1px solid var(--st-border) !important;
+  border-radius: 1.25rem;
+  box-shadow: var(--st-shadow);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.st-page-scope .st-card:hover {
+  box-shadow: var(--st-shadow-hover);
+}
+
+.st-page-scope .st-lavender-box {
+  background-color: var(--st-lavender-bg) !important;
+  border: 1px solid var(--st-border) !important;
+  border-radius: 1rem;
+}
+
+.st-page-scope .st-text-main {
+  color: var(--st-text) !important;
+}
+
+.st-page-scope .st-text-muted {
+  color: var(--st-muted) !important;
+}
+
+.st-page-scope .st-text-subtle {
+  color: var(--st-subtle) !important;
+}
+
+/* Header Banner */
+.st-page-scope .st-header-card {
+  background: linear-gradient(135deg, #ffffff 0%, #f8f7ff 100%) !important;
+  border: 1px solid var(--st-border) !important;
+  border-radius: 1.35rem;
+  box-shadow: var(--st-shadow);
+  padding: 1.25rem 1.5rem;
+}
+
+/* Buttons */
+.st-page-scope .st-btn-primary {
+  background: linear-gradient(135deg, #6c3bff 0%, #7e52ff 100%);
+  color: #ffffff !important;
+  border: none;
+  border-radius: 0.75rem;
+  font-weight: 700;
+  box-shadow: 0 6px 16px rgba(108, 59, 255, 0.24);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+  cursor: pointer;
+}
+
+.st-page-scope .st-btn-primary:hover:not(:disabled) {
+  filter: brightness(0.95);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(108, 59, 255, 0.32);
+}
+
+.st-page-scope .st-btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.st-page-scope .st-btn-secondary {
+  background-color: #ffffff !important;
+  color: var(--st-text) !important;
+  border: 1px solid #dfe3f2 !important;
+  border-radius: 0.75rem;
+  font-weight: 600;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  cursor: pointer;
+}
+
+.st-page-scope .st-btn-secondary:hover:not(:disabled) {
+  background-color: var(--st-lavender-bg) !important;
+  border-color: var(--st-border-strong) !important;
+}
+
+.st-page-scope .st-btn-secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Inputs & Selects */
+.st-page-scope .st-input,
+.st-page-scope .st-select,
+.st-page-scope .st-textarea {
+  width: 100%;
+  background-color: #f8f9ff !important;
+  color: #172044 !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 0.75rem;
+  padding: 0.58rem 0.82rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.st-page-scope .st-input:focus,
+.st-page-scope .st-select:focus,
+.st-page-scope .st-textarea:focus {
+  outline: none;
+  background-color: #ffffff !important;
+  border-color: var(--st-primary) !important;
+  box-shadow: 0 0 0 3px rgba(108, 59, 255, 0.12);
+}
+
+.st-page-scope .st-input-error {
+  border-color: #e11d48 !important;
+  background-color: #fff1f2 !important;
+}
+
+/* Navigation Sidebar */
+.st-page-scope .st-nav-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.85rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--st-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  transition: all 0.15s ease;
+  cursor: pointer;
+  text-align: left;
+}
+
+.st-page-scope .st-nav-item:hover {
+  background-color: var(--st-lavender-bg);
+  color: var(--st-text);
+}
+
+.st-page-scope .st-nav-item.active {
+  background: linear-gradient(135deg, #f3effe 0%, #ede9fe 100%);
+  color: var(--st-primary) !important;
+  border-color: var(--st-border-strong);
+  font-weight: 700;
+}
+
+/* Mobile Horizontal Tabs */
+.st-page-scope .st-mobile-tabs {
+  display: flex;
+  overflow-x: auto;
+  gap: 0.45rem;
+  padding-bottom: 0.35rem;
+  scrollbar-width: thin;
+}
+
+.st-page-scope .st-mobile-pill {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: #ffffff;
+  color: var(--st-muted);
+  border: 1px solid var(--st-border);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.st-page-scope .st-mobile-pill.active {
+  background: var(--st-primary);
+  color: #ffffff;
+  border-color: var(--st-primary);
+  box-shadow: 0 4px 12px rgba(108, 59, 255, 0.25);
+}
+
+/* Toggle Switch */
+.st-page-scope .st-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 2.65rem;
+  height: 1.48rem;
+  border-radius: 9999px;
+  background-color: #cbd5e1;
+  transition: background-color 0.2s ease;
+  cursor: pointer;
+  border: none;
+  padding: 0.15rem;
+  flex-shrink: 0;
+}
+
+.st-page-scope .st-switch.on {
+  background-color: var(--st-primary);
+}
+
+.st-page-scope .st-switch:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.st-page-scope .st-switch-thumb {
+  width: 1.16rem;
+  height: 1.16rem;
+  border-radius: 9999px;
+  background-color: #ffffff;
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.2);
+  transform: translateX(0);
+  transition: transform 0.2s ease;
+}
+
+.st-page-scope .st-switch.on .st-switch-thumb {
+  transform: translateX(1.16rem);
+}
+
+/* Scrollbar tidy inside tables */
+.st-page-scope .st-table-wrap {
+  overflow-x: auto;
+  border-radius: 0.9rem;
+  border: 1px solid var(--st-border);
+}
+
+.st-page-scope .st-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+  text-align: left;
+}
+
+.st-page-scope .st-table thead tr {
+  background-color: var(--st-lavender-bg);
+  border-bottom: 1px solid var(--st-border);
+}
+
+.st-page-scope .st-table th {
+  padding: 0.72rem 0.95rem;
+  font-weight: 700;
+  color: var(--st-muted);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.st-page-scope .st-table td {
+  padding: 0.75rem 0.95rem;
+  border-bottom: 1px solid #f1f0fa;
+  color: var(--st-text);
+  vertical-align: middle;
+}
+
+.st-page-scope .st-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.st-page-scope .st-table tbody tr:hover {
+  background-color: #faf9ff;
+}
+
+/* Modal Backdrop */
+.st-page-scope .st-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(15, 23, 42, 0.42);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.st-page-scope .st-modal-panel {
+  background: #ffffff;
+  border: 1px solid var(--st-border);
+  border-radius: 1.35rem;
+  box-shadow: 0 25px 60px rgba(23, 32, 68, 0.22);
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+}

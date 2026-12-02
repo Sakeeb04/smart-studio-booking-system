@@ -1,0 +1,94 @@
+/* Scoped styles strictly for the Bookings Management page */
+.bookings-page-scope {
+  --bp-primary: #6c3bff;
+  --bp-primary-hover: #5826ea;
+  --bp-lavender-soft: #f8f7ff;
+  --bp-lavender-tint: #f1edff;
+  --bp-border: #eae8fb;
+  --bp-text-main: #172044;
+  --bp-text-muted: #68738d;
+  background-color: transparent;
+  color: #172044;
+}
+
+/* Ensure light-theme surfaces inside Bookings page even if root .dark is active */
+.dark .bookings-page-scope .bp-surface-white,
+.bookings-page-scope .bp-surface-white {
+  background-color: #ffffff !important;
+  color: #172044 !important;
+  border-color: #eae8fb !important;
+}
+
+.dark .bookings-page-scope .bp-surface-lavender,
+.bookings-page-scope .bp-surface-lavender {
+  background-color: #f8f7ff !important;
+  color: #172044 !important;
+  border-color: #eae8fb !important;
+}
+
+.dark .bookings-page-scope .bp-surface-tint,
+.bookings-page-scope .bp-surface-tint {
+  background-color: #f1edff !important;
+  color: #6c3bff !important;
+}
+
+.dark .bookings-page-scope .bp-text-main,
+.bookings-page-scope .bp-text-main {
+  color: #172044 !important;
+}
+
+.dark .bookings-page-scope .bp-text-muted,
+.bookings-page-scope .bp-text-muted {
+  color: #68738d !important;
+}
+
+.dark .bookings-page-scope .bp-input,
+.bookings-page-scope .bp-input {
+  background-color: #f8f7ff !important;
+  color: #172044 !important;
+  border-color: #e2e0f5 !important;
+}
+
+.bookings-page-scope .bp-input:focus {
+  outline: none;
+  border-color: #6c3bff !important;
+  box-shadow: 0 0 0 3px rgba(108, 59, 255, 0.12);
+}
+
+.bookings-page-scope .bp-card-shadow {
+  box-shadow: 0 4px 20px -4px rgba(108, 59, 255, 0.07), 0 2px 6px -1px rgba(23, 32, 68, 0.04);
+}
+
+.bookings-page-scope .bp-table-scroll::-webkit-scrollbar {
+  height: 7px;
+  width: 7px;
+}
+
+.bookings-page-scope .bp-table-scroll::-webkit-scrollbar-track {
+  background: #f8f7ff;
+  border-radius: 6px;
+}
+
+.bookings-page-scope .bp-table-scroll::-webkit-scrollbar-thumb {
+  background: #d8d1fa;
+  border-radius: 6px;
+}
+
+.bookings-page-scope .bp-table-scroll::-webkit-scrollbar-thumb:hover {
+  background: #b8aaf7;
+}
+
+@keyframes bpFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bookings-page-scope .bp-animate-in {
+  animation: bpFadeIn 0.2s ease-out;
+}
